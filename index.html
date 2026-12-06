@@ -561,7 +561,9 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
      Needs a web link (https) and a Google OAuth Client ID. See SETUP-SIGNIN.md. With no Client ID this whole part stays off. */
   var GOOGLE_CLIENT_ID="754465602201-jtli9svau5d67kqjlt2jde4onb72lo04.apps.googleusercontent.com";   /* <-- paste your OAuth Client ID here, e.g. 123456-abc.apps.googleusercontent.com */
   var GFILE_NAME="du-it-smart-ledger.json",GK_EMAIL="mw.g.email",GK_LINK="mw.g.linked",GK_AT="mw.g.syncedAt";
-  var gtoken="",gexp=0,gclient=null,gpushT=null,gbusy=false,gstate="";   /* gstate: "", ok, paused, error */
+  var gtoken="",gexp=0,gclient=null,gpushT=null,gbusy=false,gstate="",GK_TOK="mw.g.tok",gAuto=false;
+  try{var gt0=JSON.parse(localStorage.getItem(GK_TOK)||"null");if(gt0&&gt0.t&&gt0.e>Date.now()+60000){gtoken=gt0.t;gexp=gt0.e}}catch(e){}
+  function gKeep(){try{if(gtoken&&gexp>Date.now())localStorage.setItem(GK_TOK,JSON.stringify({t:gtoken,e:gexp}));else localStorage.removeItem(GK_TOK)}catch(e){}}   /* gstate: "", ok, paused, error */
   function gOn(){return !!GOOGLE_CLIENT_ID}
   function gWeb(){return /^https?:$/.test(location.protocol)}
   window.mwG=function(){return{email:gEmail(),ok:!!gtoken&&Date.now()<gexp&&gstate!=="paused"&&gstate!=="error"}};
@@ -572,7 +574,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     s.onload=function(){res()};s.onerror=function(){rej(new Error("Couldn't reach Google. Check your internet."))};document.head.appendChild(s)})}
   function gToken(interactive){return gLoadScript().then(function(){return new Promise(function(res,rej){
     if(!gclient)gclient=google.accounts.oauth2.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:"openid email https://www.googleapis.com/auth/drive.appdata",callback:function(){}});
-    gclient.callback=function(r){if(r&&r.error)return rej(new Error(r.error_description||r.error));gtoken=r.access_token;gexp=Date.now()+Math.max(60,(+r.expires_in||3600)-60)*1000;res(gtoken)};
+    gclient.callback=function(r){if(r&&r.error)return rej(new Error(r.error_description||r.error));gtoken=r.access_token;gexp=Date.now()+Math.max(60,(+r.expires_in||3600)-60)*1000;gKeep();res(gtoken)};
     gclient.error_callback=function(e){rej(new Error((e&&e.type)||"closed"))};
     try{gclient.requestAccessToken({prompt:interactive?"select_account":""})}catch(e){rej(e)}})})}
   async function gfetch(url,opt,retry){
@@ -580,7 +582,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     if(!gtoken||Date.now()>gexp){var e0=new Error("Sign-in expired");e0.code="expired";throw e0}
     opt.headers.Authorization="Bearer "+gtoken;
     var r=await fetch(url,opt);
-    if(r.status===401){gtoken="";var e1=new Error("Sign-in expired");e1.code="expired";throw e1}
+    if(r.status===401){gtoken="";gKeep();var e1=new Error("Sign-in expired");e1.code="expired";throw e1}
     if(!r.ok){var t="";try{t=(await r.json()).error.message}catch(x){}var e2=new Error(t||("Google said "+r.status));e2.code="http";throw e2}
     return r}
   async function gFind(){
@@ -636,14 +638,21 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
       var u=await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+gtoken}})).json();
       if(u&&u.email){try{localStorage.setItem(GK_EMAIL,u.email)}catch(e){}}
       if(st)st.textContent="Syncing with your Google Drive…";
-      await gSync();gPaint();
+      await gSync();gstate="ok";gPaint();gOkEvt();
     }catch(e){
       var m=String((e&&e.message)||e);
       gstate=interactive?"error":"paused";gErr=/popup|closed|access_denied/i.test(m)?"Sign-in was cancelled.":m;gPaint()}
   }
+  function gOkEvt(){try{window.dispatchEvent(new Event("mw-g-ok"))}catch(e){}}
+  /* Google only lets a sign-in window open on a tap, so when the pass has run out the first tap anywhere reconnects. */
+  document.addEventListener("click",function(ev){
+    if(gAuto||!gOn()||!gWeb()||!gEmail())return;
+    if(gtoken&&Date.now()<gexp&&gstate!=="paused"&&gstate!=="error")return;
+    var t=ev.target&&ev.target.closest?ev.target.closest("#mwGOut,#mwGRe,#mwGIn"):null;if(t)return;
+    gAuto=true;gSignIn(false).then(function(){if(gstate!=="paused"&&gstate!=="error"){gstate="ok";gPaint();gOkEvt()}gAuto=!!(gtoken&&Date.now()<gexp)})},true);
   function gSignOut(){
     try{if(gtoken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(gtoken,function(){})}catch(e){}
-    gtoken="";gexp=0;gstate="";gErr="";
+    gtoken="";gexp=0;gstate="";gErr="";gKeep();
     try{localStorage.removeItem(GK_EMAIL);localStorage.removeItem(GK_LINK);localStorage.removeItem(GK_AT)}catch(e){}
     gPaint()}
   function gPaint(){
@@ -675,7 +684,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     var d=document.createElement("section");d.className="card";d.id="mwG";
     var bar=document.getElementById("mwBar");if(bar&&bar.parentNode)bar.parentNode.insertBefore(d,bar);
     gPaint();
-    if(gWeb()&&gEmail()){gToken(false).then(function(){return gSync()}).then(function(){gstate="ok";gPaint()}).catch(function(){gstate="paused";gPaint()})}
+    if(gWeb()&&gEmail()){(gtoken&&Date.now()<gexp?Promise.resolve():gToken(false)).then(function(){return gSync()}).then(function(){gstate="ok";gPaint();gOkEvt()}).catch(function(){gstate="paused";gPaint();gLoadScript().catch(function(){})})}
   }
   window.addEventListener("DOMContentLoaded",function(){
     
@@ -1672,7 +1681,8 @@ async function loadWhatIf(){if(WI.loaded)return;
   if(!S.sheets.some(p=>p.title===WTAB)){await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:WTAB,gridProperties:{rowCount:80,columnCount:3}}}}]});await refreshMeta();await put("A1",[["What-if scenarios (one per row)"]],WTAB)}
   const v=await get("A3:A60",WTAB).catch(()=>[]);const all=v.map(r=>{try{return JSON.parse(r[0])}catch(e){return null}}).filter(Boolean);WI.snaps=all.filter(x=>x.snap&&x.rp);WI.list=all.filter(x=>!x.snap&&x.rows);WI.list.forEach(sc=>{if(sc.cardOn===undefined){const i=sc.rows.findIndex(r=>r.n===CCNAME);sc.cardOn=false;sc.cardAmt=i>=0?sc.rows[i].a:wiCardNow();if(i>=0)sc.rows.splice(i,1)}});
   WI.sel=Math.min(Math.max(0,+ls.get("md.wi")||0),Math.max(0,WI.list.length-1));WI.loaded=true}
-function wiDriveNote(){const g=window.mwG?window.mwG():{email:"",ok:false};return g.email?(g.ok?{t:"Saved on this device and to your Google Drive.",c:"ok"}:{t:"Saved on this device. Tap Reconnect at the top to send it to your Google Drive too.",c:""}):{t:"Saved on this device only. Sign in with Google at the top to keep it in your Google Drive too.",c:""}}
+window.addEventListener("mw-g-ok",()=>{const st=document.getElementById("wiStatus");if(st&&/Connecting to your Google Drive|Tap Reconnect/.test(st.textContent)){queueSync();st.textContent=st.textContent.replace(/Saved on this device\. Connecting to your Google Drive… if a Google window opens, choose your account\.|Saved on this device\. Tap Reconnect at the top to send it to your Google Drive too\./,"Saved on this device and to your Google Drive.");st.className="status ok"}});
+function wiDriveNote(){const g=window.mwG?window.mwG():{email:"",ok:false};return g.email?(g.ok?{t:"Saved on this device and to your Google Drive.",c:"ok"}:{t:"Saved on this device. Connecting to your Google Drive… if a Google window opens, choose your account.",c:""}):{t:"Saved on this device only. Sign in with Google at the top to keep it in your Google Drive too.",c:""}}
 function wiSaveSoon(){clearTimeout(WI.timer);WI.saving=true;status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};WI.saving=false;{const n=wiDriveNote(),pm=WI.pdfMsg||"";WI.pdfMsg="";status($("#wiStatus"),n.t+(pm?" "+pm:""),n.c)}queueSync()}catch(e){WI.saving=false;status($("#wiStatus"),"Not saved: "+errText(e),"err")}},120)}
 function wiFromNow(name){const inc=S.inc||{};const g0=(inc.basic||0)+(inc.allow||0)+(M.ot||0),d0=Math.round((g0-M.sal)*100)/100;return{id:Date.now(),name,basic:inc.basic||0,allow:inc.allow||0,ot:M.ot||0,dedOv:d0>0?d0:"",dedCopied:d0>0?d0:null,raise:FC.def!=null?FC.def:3,grow:3,
   rows:M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME).map(x=>({n:x.name,c:x.cat,a:x.amt,on:true})),cardOn:false,cardAmt:wiCardNow()}}
@@ -2666,9 +2676,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.4 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.5 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-06.4";
+window.MW_BUILD="2026-12-06.5";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
