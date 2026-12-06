@@ -1673,7 +1673,7 @@ async function loadWhatIf(){if(WI.loaded)return;
   const v=await get("A3:A60",WTAB).catch(()=>[]);const all=v.map(r=>{try{return JSON.parse(r[0])}catch(e){return null}}).filter(Boolean);WI.snaps=all.filter(x=>x.snap&&x.rp);WI.list=all.filter(x=>!x.snap&&x.rows);WI.list.forEach(sc=>{if(sc.cardOn===undefined){const i=sc.rows.findIndex(r=>r.n===CCNAME);sc.cardOn=false;sc.cardAmt=i>=0?sc.rows[i].a:wiCardNow();if(i>=0)sc.rows.splice(i,1)}});
   WI.sel=Math.min(Math.max(0,+ls.get("md.wi")||0),Math.max(0,WI.list.length-1));WI.loaded=true}
 function wiDriveNote(){const g=window.mwG?window.mwG():{email:"",ok:false};return g.email?(g.ok?{t:"Saved on this device and to your Google Drive.",c:"ok"}:{t:"Saved on this device. Tap Reconnect at the top to send it to your Google Drive too.",c:""}):{t:"Saved on this device only. Sign in with Google at the top to keep it in your Google Drive too.",c:""}}
-function wiSaveSoon(){clearTimeout(WI.timer);WI.saving=true;status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};WI.saving=false;{const n=wiDriveNote(),pm=WI.pdfMsg||"";WI.pdfMsg="";status($("#wiStatus"),n.t+(pm?" "+pm:""),n.c)}queueSync()}catch(e){WI.saving=false;status($("#wiStatus"),"Not saved: "+errText(e),"err")}},700)}
+function wiSaveSoon(){clearTimeout(WI.timer);WI.saving=true;status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};WI.saving=false;{const n=wiDriveNote(),pm=WI.pdfMsg||"";WI.pdfMsg="";status($("#wiStatus"),n.t+(pm?" "+pm:""),n.c)}queueSync()}catch(e){WI.saving=false;status($("#wiStatus"),"Not saved: "+errText(e),"err")}},120)}
 function wiFromNow(name){const inc=S.inc||{};const g0=(inc.basic||0)+(inc.allow||0)+(M.ot||0),d0=Math.round((g0-M.sal)*100)/100;return{id:Date.now(),name,basic:inc.basic||0,allow:inc.allow||0,ot:M.ot||0,dedOv:d0>0?d0:"",dedCopied:d0>0?d0:null,raise:FC.def!=null?FC.def:3,grow:3,
   rows:M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME).map(x=>({n:x.name,c:x.cat,a:x.amt,on:true})),cardOn:false,cardAmt:wiCardNow()}}
 const wiNowRows=()=>M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME);
@@ -2666,9 +2666,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.3 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.4 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-06.3";
+window.MW_BUILD="2026-12-06.4";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
