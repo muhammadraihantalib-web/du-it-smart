@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Du-it Smart</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#185FA5">
+<meta name="application-name" content="Du-it Smart">
+<meta name="apple-mobile-web-app-title" content="Du-it Smart">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='17' fill='%235DCAA5'/%3E%3Ccircle cx='30' cy='35' r='17' fill='%2304342C'/%3E%3Cpath d='M21.5 36l6.5 6.5L48 16' fill='none' stroke='%23fff' stroke-width='5.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M21.5 36l6.5 6.5L48 16' fill='none' stroke='%23185FA5' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=DM+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
@@ -559,6 +564,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
   var gtoken="",gexp=0,gclient=null,gpushT=null,gbusy=false,gstate="";   /* gstate: "", ok, paused, error */
   function gOn(){return !!GOOGLE_CLIENT_ID}
   function gWeb(){return /^https?:$/.test(location.protocol)}
+  window.mwG=function(){return{email:gEmail(),ok:!!gtoken&&Date.now()<gexp&&gstate!=="paused"&&gstate!=="error"}};
   function gEmail(){try{return localStorage.getItem(GK_EMAIL)||""}catch(e){return ""}}
   function gLoadScript(){return new Promise(function(res,rej){
     if(window.google&&google.accounts&&google.accounts.oauth2)return res();
@@ -847,6 +853,13 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
         </div>
         <div class="note" id="incClaimNote">Claim money is not part of your take-home. It shows as money in, and a "Refund claim" line is added to the checklist. Tick it when you transfer the money back to the claim account.</div>
         <div class="note" id="incDedNote"></div>
+        <div id="otherBox" style="margin-top:14px;display:grid;gap:8px">
+          <div class="imh"><b>Other money in</b> <span class="sub">· fill in by hand</span></div>
+          <div class="note">Anything else that came in this month that is not salary or claim money, such as a bonus, a side job, a gift or something you sold. Write where it came from and how much. It counts as money in for this month only.</div>
+          <div id="otherRows" style="display:grid;gap:8px"></div>
+          <div class="row" style="flex-wrap:wrap"><button id="otherAdd">+ Add another</button><span class="spacer"></span><span>Total other money in <b class="num" id="otherTot">RM 0.00</b></span></div>
+          <div class="status" id="otherSt"></div>
+        </div>
       </div>
       <div class="inceq" id="incEq"></div>
       <div id="incMove"></div>
@@ -869,6 +882,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
           <div class="kv" id="tVarRow" hidden><span id="tVarLbl">Real vs budget</span><b></b><b id="tVar">–</b></div>
           <div class="tdiv"></div>
           <div class="kv"><span>Net income (take-home)</span><b id="tSalB">–</b><b id="tSal">–</b></div>
+          <div class="kv" id="tOtherRow" hidden><span>Other money in</span><b></b><b id="tOtherIn">–</b></div>
           <div class="kv" id="tClaimRow" hidden><span>Claim money in</span><b></b><b id="tClaimIn">–</b></div>
           <div class="kv big"><span>Salary balance now</span><b id="tSalBalB">–</b><b id="tSalBal">–</b></div>
           <div class="kv"><label style="display:flex;gap:7px;align-items:center;cursor:pointer" title="Untick if you paid this month's card bills from money that is not recorded here"><input type="checkbox" id="tCount" checked aria-label="Count personal card spending in this month"> Personal card spending</label><b></b><b id="tPers">–</b></div>
@@ -1019,6 +1033,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
       <div class="row"><h2>What-if</h2><span class="spacer"></span><span class="status" id="wiStatus"></span></div>
       <div class="sub">Try a big change on a copy, like buying a car or changing company. Your real checklist and income are never touched. Start from a copy of your current profile, change what you want, then see if you can still cope.</div>
       <div class="row" style="flex-wrap:wrap"><select id="wiPick" aria-label="Choose a scenario"></select><button class="primary" id="wiNew">+ New from my current profile</button><button id="wiDup">Duplicate</button><button id="wiDel" class="clr">Delete</button></div>
+      <div class="row" style="flex-wrap:wrap"><button id="wiExp">Export all plans (backup file)</button><button id="wiImp">Import plans from a file</button><input type="file" id="wiImpFile" accept=".json,application/json" hidden><span class="note">The backup file holds every scenario and every saved version. Keep a copy somewhere safe.</span></div>
     </section>
     <div id="wiEdit" style="display:grid;gap:16px"></div>
     <div id="wiGone" style="display:grid;gap:16px"></div>
@@ -1110,7 +1125,7 @@ const fromIso=v=>{const[y,m]=String(v).split("-").map(Number);return y&&m?MN[m-1
 const q=n=>"'"+n.replace(/'/g,"''")+"'";
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const S={mcp:null,sample:null,limits:null,id:null,title:"",sheets:[],month:null,files:[],review:[],busy:false,tab:ls.get("md.tab")||"check"};
-const M={items:[],spend:[],sal:0,ef:0,lastTick:null,cardOff:false,claim:0};
+const M={items:[],spend:[],sal:0,ef:0,lastTick:null,cardOff:false,claim:0,other:[{s:"",a:0}]};
 const CL={on:true,name:"Bank Islam",open:0,lines:[],loaded:false,all:false,review:[],files:[],busy:false};
 const REFNAME="Refund claim to claim account";
 const F={pots:[],loaded:false};
@@ -1268,7 +1283,7 @@ async function createMonth(name,seed){
     await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{duplicateSheet:{sourceSheetId:src.sheetId,insertSheetIndex:src.index+(keyOf(name)>keyOf(srcName)?1:0),newSheetName:name}}]});
     const items=await get("B"+FR+":B400",name);
     if(items.length)await put("A"+FR+":A"+(FR+items.length-1),items.map(r=>[r[0]?false:""]),name);
-    await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(name)+"!H"+FR+":N400",q(name)+"!F"+FR+":F400",q(name)+"!P4:P7"]});
+    await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(name)+"!H"+FR+":N400",q(name)+"!F"+FR+":F400",q(name)+"!P4:P7",q(name)+"!Q4:R23"]});
   }else{
     const tpl=S.sheets.find(p=>p.title==="_Month");
     const com=seed||(await get("A4:D300","Commitments")).filter(r=>r[0]&&num(r[2])>0);
@@ -1306,9 +1321,10 @@ async function loadMonth(){
   EDIT.row=null;EDIT.sp=null;if(!S.month){renderAll();return}
   status($("#clStatus"),"Loading "+S.month+"…");
   try{
-    const [v,sv,ef,mi,cs0]=await Promise.all([get("A"+FR+":N400"),get("B4:C6"),get("C8","Settings").catch(()=>[]),get("P4:P7").catch(()=>[]),get("C19:C21","Settings").catch(()=>[])]);
+    const [v,sv,ef,mi,cs0,oth]=await Promise.all([get("A"+FR+":N400"),get("B4:C6"),get("C8","Settings").catch(()=>[]),get("P4:P7").catch(()=>[]),get("C19:C21","Settings").catch(()=>[]),get("Q4:R23").catch(()=>[])]);
     const wasOn=CL.on;CL.on=String(((cs0[0]||[])[0])||"").trim().toUpperCase()!=="OFF";CL.name=String(((cs0[1]||[])[0])||"").trim()||"Bank Islam";CL.open=num((cs0[2]||[])[0]);if(wasOn!==CL.on)buildTabs();
     M.claim=num((mi[3]||[])[0]);
+    M.other=(oth||[]).map(r=>({s:String((r&&r[0])||""),a:num(r&&r[1])})).filter(x=>x.s.trim()||x.a>0);if(!M.other.length)M.other.push({s:"",a:0});
     M.cardOff=String(((mi[2]||[])[0])||"").trim().toUpperCase()==="OFF";
     M.ot=num((mi[0]||[])[0]);M.dedm=String(((mi[1]||[])[0])||"").trim()===""?"":num((mi[1]||[])[0]);
     M.items=[];M.spend=[];
@@ -1322,7 +1338,8 @@ async function loadMonth(){
 }
 function renderAll(){renderIncome();renderChecklist();renderCats();renderSpend();if(S.tab==="health")renderHealth()}
 const liveItems=()=>M.items.filter(i=>!(M.cardOff&&i.name===CCNAME)&&!(!CL.on&&i.name===REFNAME));
-const incTot=()=>M.sal+(CL.on?M.claim:0);
+const otherTot=()=>Math.round(M.other.reduce((q,x)=>q+(+x.a||0),0)*100)/100;
+const incTot=()=>M.sal+otherTot()+(CL.on?M.claim:0);
 const eff=x=>x.act!=null?x.act:x.amt;
 function calc(){const L=liveItems(),totB=L.reduce((s,x)=>s+x.amt,0),paidB=L.filter(x=>x.paid).reduce((s,x)=>s+x.amt,0),tot=L.reduce((s,x)=>s+eff(x),0),paid=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0),nAct=L.filter(x=>x.act!=null).length;
   const pers=M.spend.filter(x=>x.type==="Personal").reduce((s,x)=>s+x.amt,0),claim=M.spend.filter(x=>x.type==="Claim").reduce((s,x)=>s+x.amt,0);
@@ -1335,7 +1352,7 @@ function renderTally(){const c=calc();
   $("#tBal").textContent=RM(c.left);$("#tEq").textContent=`${RM(c.tot)} total − ${RM(c.paid)} ticked = ${RM(c.left)}`;
   $("#tTot").textContent=RM(c.tot);$("#tPaid").textContent="− "+RM(c.paid);$("#tAfter").textContent=RM(c.left);
   $("#tTotB").textContent=RM(c.totB);$("#tPaidB").textContent="− "+RM(c.paidB);$("#tAfterB").textContent=RM(c.leftB);{const d=Math.round((c.tot-c.totB)*100)/100;$("#tVarRow").hidden=!c.nAct;$("#tVarLbl").textContent=`Real vs budget · ${c.nAct} bill${c.nAct===1?"":"s"} entered`;$("#tVar").textContent=(d>0?"+ ":d<0?"− ":"")+RM(Math.abs(d))+(d>0?" over":d<0?" under":"");$("#tVar").classList.toggle("neg",d>0)}
-  $("#tSal").textContent=RM(M.sal);$("#tSalB").textContent=RM(M.sal);$("#tSalBal").textContent=RM(incTot()-c.paid);$("#tSalBalB").textContent=RM(incTot()-c.paidB);{const ci=CL.on&&M.claim>0;$("#tClaimRow").hidden=!ci;if(ci)$("#tClaimIn").textContent="+ "+RM(M.claim);$("#tClaimCardRow").hidden=!(c.claim>0);$("#tClaimCard").textContent=RM(c.claim)+" · not counted"}$("#tPers").textContent=RM(c.pers)+(M.cardOff?" · not counted":M.items.some(i=>i.name===CCNAME)?" · in list":"");const tc=$("#tCount");if(tc)tc.checked=!M.cardOff;
+  $("#tSal").textContent=RM(M.sal);$("#tSalB").textContent=RM(M.sal);$("#tSalBal").textContent=RM(incTot()-c.paid);$("#tSalBalB").textContent=RM(incTot()-c.paidB);{const ot=otherTot();$("#tOtherRow").hidden=!(ot>0);if(ot>0)$("#tOtherIn").textContent="+ "+RM(ot)}{const ci=CL.on&&M.claim>0;$("#tClaimRow").hidden=!ci;if(ci)$("#tClaimIn").textContent="+ "+RM(M.claim);$("#tClaimCardRow").hidden=!(c.claim>0);$("#tClaimCard").textContent=RM(c.claim)+" · not counted"}$("#tPers").textContent=RM(c.pers)+(M.cardOff?" · not counted":M.items.some(i=>i.name===CCNAME)?" · in list":"");const tc=$("#tCount");if(tc)tc.checked=!M.cardOff;
   const lf=incTot()-c.tot-c.persOut,lfB=incTot()-c.totB-c.persOut;$("#tLeft").textContent=RM(lf);$("#tLeft").classList.toggle("neg",lf<0);$("#tLeftB").textContent=RM(lfB);$("#tLeftB").classList.toggle("neg",lfB<0);
   $("#tBar").style.width=(c.tot?c.paid/c.tot*100:0)+"%";
   const t=M.lastTick;$("#tLast").textContent=t?`${t.name} ${t.on?"ticked":"unticked"}: ${RM(t.before)} ${t.on?"−":"+"} ${RM(t.amt)} = ${RM(t.after)}`:(c.n&&!c.left?"All commitments paid for "+S.month+".":"Tick a box to deduct it.")}
@@ -1655,7 +1672,8 @@ async function loadWhatIf(){if(WI.loaded)return;
   if(!S.sheets.some(p=>p.title===WTAB)){await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:WTAB,gridProperties:{rowCount:80,columnCount:3}}}}]});await refreshMeta();await put("A1",[["What-if scenarios (one per row)"]],WTAB)}
   const v=await get("A3:A60",WTAB).catch(()=>[]);const all=v.map(r=>{try{return JSON.parse(r[0])}catch(e){return null}}).filter(Boolean);WI.snaps=all.filter(x=>x.snap&&x.rp);WI.list=all.filter(x=>!x.snap&&x.rows);WI.list.forEach(sc=>{if(sc.cardOn===undefined){const i=sc.rows.findIndex(r=>r.n===CCNAME);sc.cardOn=false;sc.cardAmt=i>=0?sc.rows[i].a:wiCardNow();if(i>=0)sc.rows.splice(i,1)}});
   WI.sel=Math.min(Math.max(0,+ls.get("md.wi")||0),Math.max(0,WI.list.length-1));WI.loaded=true}
-function wiSaveSoon(){clearTimeout(WI.timer);status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};status($("#wiStatus"),"Saved.","ok");queueSync()}catch(e){status($("#wiStatus"),"Not saved: "+errText(e),"err")}},700)}
+function wiDriveNote(){const g=window.mwG?window.mwG():{email:"",ok:false};return g.email?(g.ok?{t:"Saved on this device and to your Google Drive.",c:"ok"}:{t:"Saved on this device. Tap Reconnect at the top to send it to your Google Drive too.",c:""}):{t:"Saved on this device only. Sign in with Google at the top to keep it in your Google Drive too.",c:""}}
+function wiSaveSoon(){clearTimeout(WI.timer);WI.saving=true;status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};WI.saving=false;{const n=wiDriveNote(),pm=WI.pdfMsg||"";WI.pdfMsg="";status($("#wiStatus"),n.t+(pm?" "+pm:""),n.c)}queueSync()}catch(e){WI.saving=false;status($("#wiStatus"),"Not saved: "+errText(e),"err")}},700)}
 function wiFromNow(name){const inc=S.inc||{};const g0=(inc.basic||0)+(inc.allow||0)+(M.ot||0),d0=Math.round((g0-M.sal)*100)/100;return{id:Date.now(),name,basic:inc.basic||0,allow:inc.allow||0,ot:M.ot||0,dedOv:d0>0?d0:"",dedCopied:d0>0?d0:null,raise:FC.def!=null?FC.def:3,grow:3,
   rows:M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME).map(x=>({n:x.name,c:x.cat,a:x.amt,on:true})),cardOn:false,cardAmt:wiCardNow()}}
 const wiNowRows=()=>M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME);
@@ -1744,7 +1762,15 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest
     if(f==="dedOv")sc.dedCopied=null;
     else if(["basic","allow","ot"].includes(f)&&sc.dedCopied!=null&&sc.dedOv===sc.dedCopied){sc.dedOv="";sc.dedCopied=null;const di=$('#wiEdit [data-wf="dedOv"]');if(di)di.value=""}
     renderWhatIfRes();wiSaveSoon()}});
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="wiPick"){WI.sel=+t.value||0;ls.set("md.wi",WI.sel);renderWhatIf();return}
+document.addEventListener("change",async e=>{const t=e.target;if(t.id==="wiImpFile"){const f=t.files&&t.files[0];t.value="";if(!f)return;
+    try{const d=JSON.parse(await f.text());if(!d||d.app!=="du-it-smart-whatif"||!Array.isArray(d.scenarios)||!Array.isArray(d.snaps))throw new Error("This is not a Du-it Smart What-if plans file.");
+      await loadWhatIf();let a=0,v=0,skip=0;const haveS=new Set(WI.list.map(x=>x.id)),haveV=new Set(WI.snaps.map(x=>x.id));
+      d.scenarios.forEach(x=>{if(!x||!Array.isArray(x.rows))return;if(haveS.has(x.id)){skip++;return}if(WI.list.length>=24)return;if(x.cardOn===undefined){x.cardOn=false;x.cardAmt=wiCardNow()}WI.list.push(x);haveS.add(x.id);a++});
+      d.snaps.forEach(x=>{if(!x||!x.snap||!x.rp||!x.sc)return;if(haveV.has(x.id)){skip++;return}if(WI.snaps.length>=30)return;WI.snaps.push(x);haveV.add(x.id);v++});
+      WI.snaps.sort((p,q)=>q.id-p.id);if(a){WI.sel=WI.list.length-1;ls.set("md.wi",WI.sel)}renderWhatIf();wiSaveSoon();WI.pdfMsg=""+"Added "+a+" scenario"+(a===1?"":"s")+" and "+v+" saved version"+(v===1?"":"s")+(skip?" ("+skip+" already here, skipped)":"")+".";
+      status($("#wiStatus"),"Added "+a+" scenario"+(a===1?"":"s")+" and "+v+" saved version"+(v===1?"":"s")+(skip?" ("+skip+" already here, skipped)":"")+".","ok")}
+    catch(err){status($("#wiStatus"),"Could not import: "+errText(err),"err")}return}
+  if(t.id==="wiPick"){WI.sel=+t.value||0;ls.set("md.wi",WI.sel);renderWhatIf();return}
   if(t.dataset&&t.dataset.wir!=null&&t.dataset.wf==="c"){const sc=WI.list[WI.sel];sc.rows[+t.dataset.wir].c=t.value;wiSaveSoon();renderWhatIf()}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="wiNew"){try{await loadWhatIf();if(WI.list.length>=24){status($("#wiStatus"),"That is enough scenarios (24). Delete one first.","err");return}
@@ -1753,12 +1779,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
     try{await loadWhatIf();if(WI.snaps.length>=30){status($("#wiStatus"),"30 saved versions is the limit. Delete an old one first.","err");return}
       const rp=wiReport(sc),st=wiStamp(),snap={snap:true,id:Date.now(),at:st.full,rp,sc:JSON.parse(JSON.stringify(sc))};
       WI.snaps.unshift(snap);renderWiSaved();wiSaveSoon();
-      try{await wiDownloadPdf(rp,st.full,st.day);status($("#wiStatus"),"Saved, and the PDF is downloading.","ok")}catch(e){status($("#wiStatus"),"Saved. The PDF could not be made (need internet once): "+errText(e)+". Press PDF in Saved versions to try again.","err")}
+      let pm="The PDF is downloading.",pe=false;try{await wiDownloadPdf(rp,st.full,st.day)}catch(e){pm="The PDF could not be made (needs internet once): "+errText(e)+". Press PDF in Saved versions to try again.";pe=true}
+      if(WI.saving)WI.pdfMsg=pm;else{const n=wiDriveNote();status($("#wiStatus"),n.t+" "+pm,pe?"err":n.c)}
     }catch(err){status($("#wiStatus"),errText(err),"err")}finally{b.disabled=false;b.textContent=old}return}
   if(b.dataset.wsn){const [act,id]=b.dataset.wsn.split(":"),i=WI.snaps.findIndex(x=>String(x.id)===id),x=WI.snaps[i];if(!x)return;
     if(act==="pdf"){b.disabled=true;try{const d=new Date(x.id),p=n=>String(n).padStart(2,"0");await wiDownloadPdf(x.rp,x.at,d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()))}catch(e){status($("#wiStatus"),"PDF not made: "+errText(e),"err")}b.disabled=false;return}
     if(act==="open"){const c=JSON.parse(JSON.stringify(x.sc));c.id=Date.now();c.name=(c.name||"Scenario")+" (opened)";WI.list.push(c);WI.sel=WI.list.length-1;ls.set("md.wi",WI.sel);renderWhatIf();wiSaveSoon();status($("#wiStatus"),"Opened as a new scenario. The saved copy is unchanged.","ok");return}
     if(act==="del"){if(!armBtn(b,"Delete","Click again to delete"))return;WI.snaps.splice(i,1);renderWiSaved();wiSaveSoon();return}}
+  if(b.id==="wiExp"){try{await loadWhatIf()}catch(e){}const data={app:"du-it-smart-whatif",v:1,saved:new Date().toISOString(),scenarios:WI.list,snaps:WI.snaps},blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="Du-it Smart What-if plans "+wiStamp().day+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);status($("#wiStatus"),"Downloaded "+WI.list.length+" scenario"+(WI.list.length===1?"":"s")+" and "+WI.snaps.length+" saved version"+(WI.snaps.length===1?"":"s")+".","ok");return}
+  if(b.id==="wiImp"){$("#wiImpFile").click();return}
   if(b.id==="wiDup"){const s=JSON.parse(JSON.stringify(WI.list[WI.sel]));s.id=Date.now();s.name=(s.name||"Scenario")+" copy";WI.list.push(s);WI.sel=WI.list.length-1;ls.set("md.wi",WI.sel);renderWhatIf();wiSaveSoon();return}
   if(b.id==="wiDel"){if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Click again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Delete"}},3000);return}
     delete b.dataset.armed;b.textContent="Delete";WI.list.splice(WI.sel,1);WI.sel=Math.max(0,WI.sel-1);ls.set("md.wi",WI.sel);renderWhatIf();wiSaveSoon();return}
@@ -1834,11 +1863,24 @@ const wiStamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return{day:
 async function wiDownloadPdf(rp,savedAt,day){const doc=await wiMakePdf(rp,savedAt);doc.save(wiFile(rp,day))}
 function renderWiSaved(){const el=$("#wiSaved");if(!el)return;const sn=WI.snaps||[];
   el.innerHTML=`<div class="card" style="gap:10px"><h2 style="font-size:19px">Saved versions</h2>
-    <div class="sub">Press <b>Save + PDF</b> to keep a frozen copy of a scenario and download its PDF. Saved copies never change, so you can save another version and still see the earlier ones.</div>
+    <div class="sub">Press <b>Save + PDF</b> to keep a frozen copy of a scenario and download its PDF. Saved copies never change, so you can save another version and still see the earlier ones. ${(window.mwG&&window.mwG().email)?"They are kept in <b>your Google Drive</b> (a private area only this app can open), so you can open them on any phone or computer after you sign in.":"Right now they are kept on this device only. <b>Sign in with Google</b> at the top and they are also kept in your Google Drive, so you can open them on any device."}</div>
     ${sn.length?sn.map((x,i)=>`<div style="padding:9px 0;border-bottom:1px solid var(--line);display:grid;gap:6px"><div class="row" style="gap:10px"><b style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(x.rp.name)}</b><span class="note">${esc(x.at)}</span></div>
       <div class="note">Take-home ${RM(x.rp.tbl[0][2])} · Commitments ${RM(x.rp.tbl[1][2])} · <b style="color:var(--${x.rp.cls==="good"?"good":x.rp.cls==="warn"?"warn":"crit"})">Left ${RM(x.rp.tbl[2][2])} a month</b> · ${x.rp.changes.length} change${x.rp.changes.length===1?"":"s"}</div>
       <div class="row" style="gap:8px;flex-wrap:wrap"><button data-wsn="pdf:${x.id}">PDF</button><button data-wsn="open:${x.id}">Open as new scenario</button><button class="clr" data-wsn="del:${x.id}">Delete</button></div></div>`).join(""):`<div class="sub"><b>Nothing saved yet.</b></div>`}</div>`}
 
+/* ---------- Other money in (this month, filled by hand) ---------- */
+let othT=null;
+function renderOther(){const box=$("#otherRows");if(!box)return;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#otherBox");if(f&&f.id==="otherBox"&&document.activeElement.tagName==="INPUT"){$("#otherTot").textContent=RM(otherTot());return}
+  box.innerHTML=M.other.map((x,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 34px;gap:8px;align-items:center"><input data-oi="${i}" data-of="s" value="${esc(x.s)}" placeholder="Where it comes from (e.g. Bonus, Side job)" style="text-align:left" aria-label="Where the money comes from"><input data-oi="${i}" data-of="a" type="number" step="0.01" min="0" inputmode="decimal" value="${x.a||""}" placeholder="RM" aria-label="Amount in RM"><button class="pen" data-orm="${i}" aria-label="Remove this line" title="Remove">×</button></div>`).join("");
+  $("#otherTot").textContent=RM(otherTot())}
+function otherSaveSoon(){clearTimeout(othT);status($("#otherSt"),"Saving…");othT=setTimeout(async()=>{try{if(!S.month){status($("#otherSt"),"Pick a month first.","err");return}
+    const rows=M.other.filter(x=>x.s.trim()||(+x.a||0)>0).slice(0,20);await put("Q4:R23",Array.from({length:20},(_,i)=>rows[i]?[rows[i].s,+rows[i].a||""]:["",""]));
+    status($("#otherSt"),"Saved for "+S.month+".","ok");queueSync();renderTally()}catch(e){status($("#otherSt"),"Not saved: "+errText(e),"err")}},600)}
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||t.dataset.oi==null)return;const r=M.other[+t.dataset.oi];if(!r)return;
+  if(t.dataset.of==="s")r.s=t.value;else r.a=Math.max(0,num(t.value));$("#otherTot").textContent=RM(otherTot());renderTally();otherSaveSoon()});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;
+  if(b.id==="otherAdd"){if(M.other.length>=20){status($("#otherSt"),"20 lines is the limit for one month.","err");return}M.other.push({s:"",a:0});renderOther();const ins=$$("#otherRows [data-of=s]");if(ins.length)ins[ins.length-1].focus();return}
+  if(b.dataset&&b.dataset.orm!=null){M.other.splice(+b.dataset.orm,1);if(!M.other.length)M.other.push({s:"",a:0});renderOther();renderTally();otherSaveSoon()}});
 /* ---------- upload ---------- */
 function setFiles(list){for(const f of list)S.files.push(f);$("#fileList").innerHTML=S.files.map((f,i)=>`<span>${esc(f.name||"photo")} <button data-rm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");updateReadBtn()}
 function updateReadBtn(){$("#readBtn").disabled=!S.files.length||!S.sample||!S.month||S.busy}
@@ -2379,7 +2421,7 @@ function incNet(){return num($("#incBasic").value)+num($("#incAllow").value)+num
 function renderIncEq(){const b=num($("#incBasic").value),a=num($("#incAllow").value),o=num($("#incOT").value),d=incDedNow();
   $("#incEq").innerHTML=`<span>${RM(b)} basic + ${RM(a)} allowance + ${RM(o)} OT − ${RM(d)} deductions =</span><b>${RM(b+a+o-d)}</b><span>take-home${S.month?" for "+esc(S.month):""}</span>`;
   $("#incTitle").textContent="Income"+(S.month?" · "+S.month:"");$("#incMonthName").textContent=S.month||"this month";$("#incSave").textContent=S.month?"Save income for "+S.month:"Save income";renderDedNote("inc")}
-function renderIncome(){$("#claimUse").checked=CL.on;$("#incClaimLbl").hidden=!CL.on;$("#incClaimNote").hidden=!CL.on;if(!S.inc)return;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#incCard");
+function renderIncome(){renderOther();$("#claimUse").checked=CL.on;$("#incClaimLbl").hidden=!CL.on;$("#incClaimNote").hidden=!CL.on;if(!S.inc)return;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#incCard");
   if(!f){$("#incBasic").value=S.inc.basic||"";$("#incAllow").value=S.inc.allow||"";$("#incDed").value=S.inc.ded||"";$("#incOT").value=M.ot||"";$("#incClaim").value=M.claim||"";INC.dirty=(M.dedm!==""&&M.dedm!=null);$("#incDedM").value=INC.dirty?M.dedm:(dedDefault()||"")}
   renderIncEq();renderMove()}
 function renderMove(){const rows=M.items.filter(x=>x.type==="EPF / tax"),t=rows.reduce((s,x)=>s+x.amt,0),box=$("#incMove");
@@ -2477,13 +2519,13 @@ function clearBtn(id,label,fn){const b=$("#"+id);if(!b)return;
   b.onclick=async()=>{if(!armBtn(b,label,"Tap again to delete"))return;b.disabled=true;try{await fn()}catch(e){const s=$("#"+(b.dataset.st||"clStatus"));if(s)status(s,"Not cleared: "+(e.code?errText(e):(e.message||"try again")),"err")}b.disabled=false}}
 const NOTE=" It can't be undone, but 'Open a saved file' brings back your last saved copy.";
 clearBtn("clrCheck","Clear this month",async()=>{if(!S.month)return;await wchain;
-  await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(S.month)+"!A"+FR+":F400",q(S.month)+"!P4:P7",q("Commitments")+"!A4:D300"]});
+  await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(S.month)+"!A"+FR+":F400",q(S.month)+"!P4:P7",q(S.month)+"!Q4:R23",q("Commitments")+"!A4:D300"]});
   M.lastTick=null;EDIT.row=null;await loadMonth();status($("#clStatus"),"Cleared the "+S.month+" checklist, OT and deductions."+NOTE,"ok")});
 $("#clrInc").dataset.st="incStatus";
 clearBtn("clrInc","Clear income",async()=>{await wchain;
   await put("C5:C6",[[0],[0]],"Settings");await put("C9",[[0]],"Settings");
-  if(S.month)await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(S.month)+"!P4:P7"]});
-  S.inc={basic:0,allow:0,ded:0};M.ot=0;M.dedm="";INC.dirty=false;
+  if(S.month)await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:[q(S.month)+"!P4:P7",q(S.month)+"!Q4:R23"]});
+  S.inc={basic:0,allow:0,ded:0};M.other=[{s:"",a:0}];M.ot=0;M.dedm="";INC.dirty=false;
   if(F.loaded&&F.pots.some(p=>p.basis)){F.pots.forEach(applyBasis);if(S.tab==="future")renderFuture();await saveFuture(true)}
   await loadMonth();status($("#incStatus"),"Cleared basic salary, allowance, OT and deductions. Type new figures and press Save."+NOTE,"ok")});
 $("#clrCards").dataset.st="spStatus";
@@ -2623,6 +2665,11 @@ $("#srcIn").value=ls.get("md.src")||"";
   if(m){if(ls.get("md.sheet"))connect("local").then(()=>{if(!S.id)signIn(true)}).catch(()=>signIn(true));else signIn(true)}
 })();
 })();
+</script>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.3 · the same on every device</div>
+<script>
+window.MW_BUILD="2026-12-06.3";
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
 </html>
