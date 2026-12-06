@@ -55,8 +55,11 @@ h2{font-size:22px;font-weight:700}
 .fgrid label{display:block;font-size:13px;font-weight:600}.fgrid label>input,.fgrid label>select{display:block;width:100%;margin-top:6px}.fgrid label>.ferr{display:block;margin-top:4px}
 .fgrid input{font-weight:400}
 .fgrid input.bad,.srow input.bad{border-color:var(--crit);background:#BF3B260d}
-.srow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr) 32px;gap:6px;align-items:center}
-@media (max-width:640px){.srow{grid-template-columns:1fr 1fr}.srow .hd{display:none}}
+.srow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr) 62px 32px;gap:6px;align-items:center}
+.sumv{display:flex;gap:2px}.sumv button{padding:4px 7px;min-width:28px;font-size:13px;line-height:1}.sumv button:disabled{opacity:.3}
+.sugrp{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:6px 10px;border-radius:10px;background:var(--gc,#EEF3F8);font-weight:700;font-size:13.5px}
+.sugrp b{font-family:inherit}
+@media (max-width:640px){.srow{grid-template-columns:1fr 1fr}.srow .hd{display:none}.srow .pen{justify-self:end}.srow .sumv{grid-column:1}}
 .srow input,.srow select{padding:7px 9px;font-size:14px;width:100%}
 .steps{display:flex;gap:8px;flex-wrap:wrap}
 .step{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
@@ -99,6 +102,43 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
 .ic svg{width:19px;height:19px}
 /* tally */
+.mcal{display:grid;gap:10px}
+.mhead{display:flex;align-items:center;gap:8px}.mhead .mname{font-size:30px;font-weight:800}
+.calnav{width:36px;height:36px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-grid;place-items:center;min-width:0}
+#calYear{font-size:17px;min-width:48px;text-align:center}
+.mgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.mgrid button{position:relative;padding:10px 4px;border-radius:12px;font-weight:700;font-size:14px;border:1.5px dashed #C9D3DF;background:#fff;color:#7A8796;display:grid;gap:2px;justify-items:center}
+.mgrid button small{font-size:10.5px;font-weight:500;opacity:.8}
+.mgrid button.has{border:1.5px solid #B9CBE0;background:#EEF4FB;color:#0C447C}
+.mgrid button.cur{background:#0C2C4F;border-color:#0C2C4F;color:#fff}
+.mgrid button.today:after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#EF9F27}
+.mgrid button:hover{transform:translateY(-1px)}
+.mlegend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:#6B7785}.mlegend .lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.lg.has{background:#EEF4FB;border:1.5px solid #B9CBE0}.lg.now{background:#0C2C4F}.lg.new{border:1.5px dashed #C9D3DF}
+.calask{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:#FFF7E8;border:1px solid #F2D49B}
+@media (max-width:640px){.mgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhead .mname{font-size:24px}}
+.linkbar{display:flex;align-items:center;gap:12px;padding:10px 12px;margin:12px 0 4px;border-radius:12px;background:#F3F6FA;border:1px solid #DCE4EE}
+.linkbar.on{background:#EAF6F1;border-color:#9FD8C2}.linkbar div{display:grid;gap:2px;flex:1;min-width:0}.linkbar div span{font-size:12.5px;color:var(--muted,#5F6B7A)}
+.sw{position:relative;width:44px;height:26px;flex:none;cursor:pointer}.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw i{position:absolute;inset:0;border-radius:999px;background:#C4CDD8;transition:.2s}.sw i:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}
+.sw input:checked+i{background:#1D9E75}.sw input:checked+i:before{transform:translateX(18px)}
+.tv2{background:linear-gradient(135deg,#185FA5 0%,#0C447C 100%);color:#fff;border-radius:16px;padding:18px;display:grid;gap:14px}
+.tv2 .top{display:flex;align-items:center;gap:18px}
+.tv2 .ring{flex:none;width:92px;height:92px;position:relative}.tv2 .ring svg{width:92px;height:92px;transform:rotate(-90deg)}
+.tv2 .ring b{position:absolute;inset:0;display:grid;place-content:center;font-size:15px;line-height:1.1;text-align:center}
+.tv2 .ring b small{display:block;font-size:10.5px;font-weight:500;opacity:.8}
+.tv2 .lbl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.tv2 .big{font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1.05}
+.tv2 .hint{font-size:13px;opacity:.85;margin-top:4px}
+.tv2 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tv2 .tile{background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;display:grid;gap:2px}
+.tv2 .tile span{font-size:12px;opacity:.82}.tv2 .tile b{font-size:17px}.tv2 .tile small{font-size:11.5px;opacity:.75}
+.tv2 .tile.ok{background:rgba(93,202,165,.28);box-shadow:inset 0 0 0 1.5px rgba(93,202,165,.8)}
+.tv2 .tile.bad{background:rgba(226,75,74,.3);box-shadow:inset 0 0 0 1.5px rgba(255,140,140,.85)}
+.tv2 .last{font-size:12.5px;opacity:.85}.tv2 .last:empty{display:none}
+.tv2 .chipx{display:inline-block;font-size:11.5px;background:rgba(255,255,255,.14);padding:3px 9px;border-radius:999px;margin-right:6px}
+.tv2 .tile b{white-space:nowrap}
+@media (max-width:640px){.linkbar{flex-wrap:wrap}.linkbar div{flex-basis:calc(100% - 60px)}.linkbar button{margin-left:56px}.tv2 .tile b{font-size:13px!important}.tv2 .tile span{font-size:11px}.tv2 .big{font-size:30px}.tv2 .ring,.tv2 .ring svg{width:76px;height:76px}.tv2 .tiles{gap:6px}.tv2 .tile{padding:8px 9px}.tv2 .tile b{font-size:14.5px}}
 .tally{background:linear-gradient(135deg,#185FA5 0%,#0C447C 100%);color:#fff;border:0;border-radius:14px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px 24px}
 @media (max-width:640px){.tally{grid-template-columns:1fr}}
 .tl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.75;font-weight:600}
@@ -314,6 +354,31 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
 /* no AI in this version: manual entry only */
 #incCard label[for=incFile],#incCard label[for=incCam],[data-cup],#capNote,#upHold,section:has(#mBtn),.linkbox:has(#slipRead){display:none!important}
 button.clr{color:#BF3B26;border-color:#E3B5AB}
+.cctop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
+.ccface{position:relative;width:300px;max-width:100%;aspect-ratio:1.586;border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px rgba(10,30,60,.22),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:filter .2s,opacity .2s}
+.ccpat{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}.ccswoosh{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.ccface>*{position:relative}.ccface>.ccpat,.ccface>.ccswoosh{position:absolute}
+.ccplate{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12px;padding:4px 10px 4px 5px;border-radius:7px;letter-spacing:1.4px;box-shadow:0 1px 3px rgba(0,0,0,.25);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.ccplate i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.6px solid;font-size:9.5px;letter-spacing:0}
+.ccface{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.ccimg .ccshade{position:absolute;inset:auto 0 0 0;height:55%;background:linear-gradient(to top,rgba(0,0,0,.72),transparent);border-radius:0 0 16px 16px}.ccimg{justify-content:flex-end}
+.ccface small{text-transform:uppercase}
+.cctier{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:2px;opacity:.9}
+.ccmid{display:flex;align-items:center;gap:14px}.ccname{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;opacity:.85;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ccnum{text-shadow:0 1px 0 rgba(255,255,255,.35),0 -1px 0 rgba(0,0,0,.25)}
+.ccmeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ccmeta label{font-size:12px;display:grid;gap:3px}.ccmeta select,.ccmeta input{padding:6px 8px;font-size:13.5px;width:auto}
+.ccadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:10px;padding:14px;border:1px dashed #B9C6D6;border-radius:12px;background:#F7FAFD}
+.ccface:after{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;height:120%;background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent);transform:rotate(25deg);pointer-events:none}
+.ccface.ccoff{filter:grayscale(.85);opacity:.6}
+.ccrow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.ccbank{font-size:19px;letter-spacing:.3px}
+.ccwave{width:22px;height:22px}
+.ccchip{width:42px;height:31px}
+.ccnum{font-family:"Consolas","SF Mono","Menlo","Roboto Mono",monospace;font-size:16px;letter-spacing:2.5px;opacity:.95}
+.ccface small{display:block;font-size:9.5px;letter-spacing:1px;opacity:.85}
+.ccface .ccrow b.num{font-size:17px}
+.ccstate{font-size:11.5px;font-weight:700;background:rgba(0,0,0,.18);padding:3px 8px;border-radius:999px}
+.ccinc{display:flex;gap:10px;align-items:flex-start;flex:1;min-width:220px;cursor:pointer}
+.ccinc input{width:20px;height:20px;margin-top:2px;flex:none}
 </style>
 <script>
 /* Monthwise Portable.
@@ -764,14 +829,20 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
 
     <div id="sheetBox" hidden style="display:grid;gap:12px">
       <div class="row"><span class="ok-dot"></span><span class="sub">Your ledger ·</span><b id="sheetTitle"></b><span class="sub" id="whoMail"></span><span class="spacer"></span><a class="btn" id="openSheet" target="_blank" rel="noopener">Open sheet ↗</a><button id="profileBtn">Profile &amp; setup</button><button id="xlsBtn" hidden>Download Excel</button><button id="forgetBtn" hidden>Sign out</button></div>
-      <div class="mbar">
-        <span class="mname" id="mName">–</span>
+      <div class="mcal">
+        <div class="mhead"><span class="mname" id="mName">–</span><span class="spacer"></span>
+          <button class="calnav" id="calPrev" aria-label="Previous year">‹</button><b class="num" id="calYear"></b><button class="calnav" id="calNext" aria-label="Next year">›</button></div>
+        <div class="mgrid" id="calGrid" role="grid" aria-label="Months"></div>
+        <div id="calAsk"></div>
+        <div class="mlegend"><span><i class="lg has"></i>Has a ledger</span><span><i class="lg now"></i>Open now</span><span><i class="lg new"></i>Tap to start</span></div>
+      </div>
+      <div class="mbar" style="display:none">
         <input type="month" id="monthPick" aria-label="Choose month">
         <button id="goMonth" class="primary">Open</button>
-        <button id="renameBtn" title="Rename the month shown to the month in the calendar">Rename to this</button>
+        <button id="renameBtn">Rename to this</button>
         <button id="nextMonthBtn">Start next month</button>
       </div>
-      <div class="chips" id="monthChips"></div>
+      <div class="chips" id="monthChips" style="display:none"></div>
       <div class="status" id="monthStatus"></div>
     </div>
     <div class="status" id="s1Status"></div>
@@ -831,10 +902,11 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
       <div class="note">Put payroll deductions in the EPF + SOCSO + EIS + PCB box, not in the commitments list below, or they are counted twice. Bonuses are worked out from your basic salary.</div>
       <h2 style="font-size:19px">Monthly commitments<span class="req">*</span></h2>
       <div class="sub">Everything you pay every month. Fill in the amounts that apply; suggested rows left empty are skipped. Add, edit or remove rows freely.</div>
-      <div class="srow sub hd" style="font-size:11.5px;letter-spacing:.06em;text-transform:uppercase"><span>Commitment</span><span>Category</span><span>Amount (RM)</span><span>Type</span><span></span></div>
+      <div class="srow sub hd" style="font-size:11.5px;letter-spacing:.06em;text-transform:uppercase"><span>Commitment</span><span>Category</span><span>Amount (RM)</span><span>Type</span><span>Order</span><span></span></div>
       <div id="suRows" style="display:grid;gap:6px"></div>
       <div class="row"><button id="suAdd">+ Add commitment</button><span class="spacer"></span><b class="num" id="suTot"></b></div>
       <div class="ferr" data-err="suRows"></div>
+      <label class="row" id="suLaterBox" style="gap:8px;align-items:flex-start;cursor:pointer" hidden><input type="checkbox" id="suLater" style="width:18px;height:18px;margin-top:2px"><span id="suLaterTxt"></span></label>
       <div class="row"><button class="primary" id="suSave">Save and start</button><span class="status" id="suStatus"></span></div>
       <div class="note" id="suNote"></div>
     </section>
@@ -877,7 +949,8 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     <section class="card">
       <div class="row"><h2 id="clTitle">Checklist</h2><span class="spacer"></span><button id="tickAll">Tick all</button><button id="untickAll">Untick all</button><button id="reloadBtn">Refresh</button><button id="clrCheck" class="clr">Clear this month</button></div>
       <div class="sub">Tick a box when you pay it. It is deducted straight away and kept on this device.</div>
-      <div class="tally">
+      <div class="tv2" id="tNew"></div>
+      <div class="tally" style="display:none">
         <div>
           <div class="tl" id="tLabel">Balance to pay</div>
           <div class="tbig num" id="tBal">–</div>
@@ -894,7 +967,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
           <div class="kv" id="tOtherRow" hidden><span>Other money in</span><b></b><b id="tOtherIn">–</b></div>
           <div class="kv" id="tClaimRow" hidden><span>Claim money in</span><b></b><b id="tClaimIn">–</b></div>
           <div class="kv big"><span>Salary balance now</span><b id="tSalBalB">–</b><b id="tSalBal">–</b></div>
-          <div class="kv"><label style="display:flex;gap:7px;align-items:center;cursor:pointer" title="Untick if you paid this month's card bills from money that is not recorded here"><input type="checkbox" id="tCount" checked aria-label="Count personal card spending in this month"> Personal card spending</label><b></b><b id="tPers">–</b></div>
+          <div class="kv" style="display:none"><label style="display:flex;gap:7px;align-items:center;cursor:pointer" title="Untick if you paid this month's card bills from money that is not recorded here"><input type="checkbox" id="tCount" checked aria-label="Count personal card spending in this month"> Personal card spending</label><b></b><b id="tPers">–</b></div>
           <div class="kv" id="tClaimCardRow" hidden><span>Card claims · paid from claim account</span><b></b><b id="tClaimCard">–</b></div>
           <div class="kv"><span>Left after everything</span><b id="tLeftB">–</b><b id="tLeft">–</b></div>
         </div>
@@ -953,6 +1026,14 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     </section>
     <div id="cardBlocks" style="display:grid;gap:16px"></div>
     <div class="row"><button class="primary" id="cAddCard">+ Add card</button><span class="note">Cards save to the Cards tab in your sheet.</span></div>
+    <div class="ccadd" id="cAddForm" hidden>
+      <label>Bank<select id="caBank"></select></label>
+      <label>Card name<input id="caName" placeholder="e.g. Maybank Ikhwan Gold"></label>
+      <label>Type<select id="caTier"></select></label>
+      <label>Last 4 digits <small>optional</small><input id="caLast4" inputmode="numeric" maxlength="4" placeholder="1234"></label>
+      <div class="row" style="gap:8px"><button class="primary" id="caSave">Add this card</button><button id="caCancel">Cancel</button></div>
+      <div id="caPrev" style="grid-column:1/-1"></div>
+    </div>
     <section class="card">
       <h2>Personal vs claim by card</h2>
       <div id="cardBars" style="display:grid;gap:12px"></div>
@@ -1065,7 +1146,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
   <!-- YEARLY TAB -->
   <div id="v-yearly" class="wrap" style="gap:16px" hidden>
     <section class="card">
-      <div class="row"><h2>Yearly commitments</h2><span class="spacer"></span><span class="sub" id="yYear"></span><button id="clrYear" class="clr">Clear all</button></div>
+      <div class="row"><h2>Yearly commitments</h2><span class="spacer"></span><span class="sub" id="yYear" hidden></span><select id="ySel" aria-label="Year" style="width:auto;min-width:96px"></select><button id="yAddYear">+ Add year</button><button id="clrYear" class="clr">Clear this year</button></div>
       <div class="sub">Bills that come once a year. Tick when paid; add a remark (receipt no., date paid, renewal reminder). Saves to the Yearly Commitments tab in your sheet.</div>
       <div class="ytot" id="yTot"></div>
       <div id="yFund"></div>
@@ -1129,12 +1210,13 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const num=v=>{const n=parseFloat(String(v??"").replace(/,/g,""));return isFinite(n)?n:0};
 const keyOf=n=>{const[m,y]=n.split(" ");return +y*12+MN.indexOf(m)};
 const labelOf=k=>MN[k%12]+" "+Math.floor(k/12);
+const curLabel=()=>MN[new Date().getMonth()]+" "+new Date().getFullYear();
 const isoOf=n=>{const[m,y]=n.split(" ");return y+"-"+String(MN.indexOf(m)+1).padStart(2,"0")};
 const fromIso=v=>{const[y,m]=String(v).split("-").map(Number);return y&&m?MN[m-1]+" "+y:null};
 const q=n=>"'"+n.replace(/'/g,"''")+"'";
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const S={mcp:null,sample:null,limits:null,id:null,title:"",sheets:[],month:null,files:[],review:[],busy:false,tab:ls.get("md.tab")||"check"};
-const M={items:[],spend:[],sal:0,ef:0,lastTick:null,cardOff:false,claim:0,other:[{s:"",a:0}]};
+const M={items:[],spend:[],sal:0,ef:0,lastTick:null,cardOff:false,ccOff:[],claim:0,other:[{s:"",a:0}]};
 const CL={on:true,name:"Bank Islam",open:0,lines:[],loaded:false,all:false,review:[],files:[],busy:false};
 const REFNAME="Refund claim to claim account";
 const F={pots:[],loaded:false};
@@ -1270,8 +1352,11 @@ function showTab(t){S.tab=t;ls.set("md.tab",t);$("#v-setup").hidden=true;$("#tab
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)showTab(b.dataset.tab)});
 
 /* ---------- months ---------- */
+function renderCal(){const ms=months(),y=S.calY||(S.month?+S.month.split(" ")[1]:new Date().getFullYear()),now=curLabel();S.calY=y;
+  $("#calYear").textContent=y;
+  $("#calGrid").innerHTML=MN.map((m,k)=>{const n=m+" "+y,has=ms.includes(n);return `<button data-cal="${n}" class="${has?"has":""}${n===S.month?" cur":""}${n===now?" today":""}" aria-label="${n}${has?"":" (not started)"}">${m}<small>${has?(n===S.month?"open":"✓"):"+"}</small></button>`}).join("")}
 function renderMonths(){
-  const ms=months();$("#mName").textContent=S.month||"No month yet";
+  const ms=months();$("#mName").textContent=S.month||"No month yet";if(S.month&&!S.calKeep)S.calY=+S.month.split(" ")[1];S.calKeep=false;renderCal();
   $("#monthPick").value=S.month?isoOf(S.month):new Date().toISOString().slice(0,7);
   $("#monthChips").innerHTML=ms.map(m=>`<button class="chip" data-m="${esc(m)}" aria-pressed="${m===S.month}">${esc(m)}</button>`).join("");
   $("#nextMonthBtn").hidden=!ms.length;$("#renameBtn").hidden=!S.month;
@@ -1281,6 +1366,13 @@ function updatePick(){const n=fromIso($("#monthPick").value);const exists=n&&mon
   $("#goMonth").textContent=!n?"Open":exists?(n===S.month?"Showing":"Open "+n):"Create "+n;$("#goMonth").disabled=!n||n===S.month}
 $("#monthPick").addEventListener("input",updatePick);$("#monthPick").addEventListener("change",updatePick);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();S.month=b.dataset.m;renderMonths();loadMonth()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cal],#calPrev,#calNext,#calGo,#calNo");if(!b)return;const ask=$("#calAsk"),st=$("#monthStatus");
+  if(b.id==="calPrev"||b.id==="calNext"){S.calY=(S.calY||new Date().getFullYear())+(b.id==="calNext"?1:-1);ask.innerHTML="";renderCal();return}
+  if(b.id==="calNo"){ask.innerHTML="";return}
+  if(b.id==="calGo"){const n=b.dataset.n;b.disabled=true;b.textContent="Starting…";
+    try{await createMonth(n);S.month=n;renderMonths();await loadMonth();ask.innerHTML="";status(st,n+" started from Profile & setup. Other months are not touched.","ok")}catch(err){status(st,err.code?errText(err):err.message,"err");b.disabled=false;b.textContent="Start "+n}return}
+  const n=b.dataset.cal;if(months().includes(n)){ask.innerHTML="";if(n!==S.month){S.month=n;renderMonths();loadMonth()}return}
+  ask.innerHTML=`<div class="calask"><span>Start <b>${esc(n)}</b> using your current Profile & setup?</span><span class="spacer"></span><button class="primary" id="calGo" data-n="${esc(n)}">Start ${esc(n)}</button><button id="calNo">Cancel</button></div>`});
 async function summaryList(){const v=await get("A4:A64","Summary").catch(()=>[]);return v.map(r=>r[0]).filter(Boolean)}
 async function summarySet(list){await put("A4:A64",Array.from({length:61},(_,i)=>[list[i]?"'"+list[i]:""]),"Summary")}
 async function createMonth(name,seed){
@@ -1303,6 +1395,7 @@ async function createMonth(name,seed){
     await put("A"+FR+":E"+(FR+com.length-1),com.map(r=>[false,r[0],r[1]||"",num(r[2]),r[3]||"Fixed cost"]),name);
   }
   await put("A2",[["'"+name]],name);
+  {const L=await tplList();if(L.length&&srcName)await applyToMonth(name,L);await put("P9",[["LINK"]],name)}
   const list=await summaryList();if(!list.includes(name)){list.push(name);list.sort((a,b)=>keyOf(a)-keyOf(b));await summarySet(list)}
   await refreshMeta();
 }
@@ -1330,30 +1423,38 @@ async function loadMonth(){
   EDIT.row=null;EDIT.sp=null;if(!S.month){renderAll();return}
   status($("#clStatus"),"Loading "+S.month+"…");
   try{
-    const [v,sv,ef,mi,cs0,oth]=await Promise.all([get("A"+FR+":N400"),get("B4:C6"),get("C8","Settings").catch(()=>[]),get("P4:P7").catch(()=>[]),get("C19:C21","Settings").catch(()=>[]),get("Q4:R23").catch(()=>[])]);
+    const [v,sv,ef,mi,cs0,oth,cdv]=await Promise.all([get("A"+FR+":N400"),get("B4:C6"),get("C8","Settings").catch(()=>[]),get("P4:P9").catch(()=>[]),get("C19:C21","Settings").catch(()=>[]),get("Q4:R23").catch(()=>[]),get("A4:B60",CTAB).catch(()=>[])]);
     const wasOn=CL.on;CL.on=String(((cs0[0]||[])[0])||"").trim().toUpperCase()!=="OFF";CL.name=String(((cs0[1]||[])[0])||"").trim()||"Bank Islam";CL.open=num((cs0[2]||[])[0]);if(wasOn!==CL.on)buildTabs();
     M.claim=num((mi[3]||[])[0]);
     M.other=(oth||[]).map(r=>({s:String((r&&r[0])||""),a:num(r&&r[1])})).filter(x=>x.s.trim()||x.a>0);if(!M.other.length)M.other.push({s:"",a:0});
-    M.cardOff=String(((mi[2]||[])[0])||"").trim().toUpperCase()==="OFF";
+    const legacyOff=String(((mi[2]||[])[0])||"").trim().toUpperCase()==="OFF";M.cardOff=false;
+    {let j=null;try{j=JSON.parse(String(((mi[4]||[])[0])||""))}catch(_){}
+     const defOff=(cdv||[]).filter(r=>r&&r[0]&&/not counted/i.test(String(r[1]||""))).map(r=>String(r[0]));
+     if(Array.isArray(j))M.ccOff=j;
+     else{M.ccOff=legacyOff?[...new Set([...(cdv||[]).map(r=>r&&r[0]).filter(Boolean),...[]])]:defOff;M.ccNew=true}
+     M.ccLegacy=legacyOff}
+    {const lk=String(((mi[5]||[])[0])||"").trim().toUpperCase(),past=keyOf(S.month)<keyOf(curLabel());M.past=past;M.link=!past&&(lk?lk==="LINK":true);if(!lk||(past&&lk==="LINK"))put("P9",[[M.link?"LINK":"OWN"]]).catch(()=>{})}
     M.ot=num((mi[0]||[])[0]);M.dedm=String(((mi[1]||[])[0])||"").trim()===""?"":num((mi[1]||[])[0]);
     M.items=[];M.spend=[];
     v.forEach((r,i)=>{const row=FR+i;
       if(r[1])M.items.push({row,paid:String(r[0]).toUpperCase()==="TRUE",name:r[1],cat:r[2]||"Other",amt:num(r[3]),type:r[4]||"",act:String(r[5]==null?"":r[5]).trim()===""?null:num(r[5])});
       if(r[8])M.spend.push({row,date:r[7]||"",desc:r[8],amt:num(r[9]),src:r[10]||"",type:r[11]||"",cat:r[12]||""})});
     M.sal=num((sv[2]||[])[1]);M.ef=num(((ef[0]||[])[0]));
-    status($("#clStatus"),"");renderAll();if(M.spend.length||M.items.some(i=>i.name===CCNAME||isOldLink(i)))syncCardItem(true);
+    if(M.ccLegacy){M.ccOff=[...new Set([...M.ccOff,...M.spend.map(x=>x.src||"Other")])]}
+    if(M.ccNew||M.ccLegacy){M.ccNew=false;put("P8",[[JSON.stringify(M.ccOff)]]).catch(()=>{});if(M.ccLegacy){M.ccLegacy=false;put("P6",[[""]]).catch(()=>{})}}
+    status($("#clStatus"),"");renderAll();if(M.spend.length||M.items.some(i=>isCC(i.name)||isOldLink(i)))syncCardItem(true);
     syncClaimItem();
   }catch(e){status($("#clStatus"),errText(e),"err")}
 }
 function renderAll(){renderIncome();renderChecklist();renderCats();renderSpend();if(S.tab==="health")renderHealth()}
-const liveItems=()=>M.items.filter(i=>!(M.cardOff&&i.name===CCNAME)&&!(!CL.on&&i.name===REFNAME));
+const liveItems=()=>M.items.filter(i=>!(M.cardOff&&isCC(i.name))&&!(!CL.on&&i.name===REFNAME));
 const otherTot=()=>Math.round(M.other.reduce((q,x)=>q+(+x.a||0),0)*100)/100;
 const incTot=()=>M.sal+otherTot()+(CL.on?M.claim:0);
 const eff=x=>x.act!=null?x.act:x.amt;
 function calc(){const L=liveItems(),totB=L.reduce((s,x)=>s+x.amt,0),paidB=L.filter(x=>x.paid).reduce((s,x)=>s+x.amt,0),tot=L.reduce((s,x)=>s+eff(x),0),paid=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0),nAct=L.filter(x=>x.act!=null).length;
-  const pers=M.spend.filter(x=>x.type==="Personal").reduce((s,x)=>s+x.amt,0),claim=M.spend.filter(x=>x.type==="Claim").reduce((s,x)=>s+x.amt,0);
+  const pers=M.spend.filter(x=>x.type==="Personal"&&cardIn(x.src)).reduce((s,x)=>s+x.amt,0),claim=M.spend.filter(x=>x.type==="Claim").reduce((s,x)=>s+x.amt,0);
   const by=t=>L.filter(x=>x.type===t).reduce((s,x)=>s+eff(x),0);
-  const persOut=M.cardOff||M.items.some(i=>i.name===CCNAME)?0:pers;return {tot,paid,left:tot-paid,totB,paidB,leftB:totB-paidB,nAct,pers,persOut,claim,n:L.length,np:L.filter(x=>x.paid).length,tax:by("EPF / tax"),save:by("Savings"),inv:by("Investment"),fixed:by("Fixed cost"),free:by("Guilt-free"),refund:L.filter(x=>x.name===REFNAME).reduce((s,x)=>s+eff(x),0)}}
+  const persOut=M.cardOff||M.items.some(i=>isCC(i.name))?0:pers;return {tot,paid,left:tot-paid,totB,paidB,leftB:totB-paidB,nAct,pers,persOut,claim,n:L.length,np:L.filter(x=>x.paid).length,tax:by("EPF / tax"),save:by("Savings"),inv:by("Investment"),fixed:by("Fixed cost"),free:by("Guilt-free"),refund:L.filter(x=>x.name===REFNAME).reduce((s,x)=>s+eff(x),0)}}
 
 /* ---------- checklist ---------- */
 function renderTally(){const c=calc();
@@ -1361,10 +1462,18 @@ function renderTally(){const c=calc();
   $("#tBal").textContent=RM(c.left);$("#tEq").textContent=`${RM(c.tot)} total − ${RM(c.paid)} ticked = ${RM(c.left)}`;
   $("#tTot").textContent=RM(c.tot);$("#tPaid").textContent="− "+RM(c.paid);$("#tAfter").textContent=RM(c.left);
   $("#tTotB").textContent=RM(c.totB);$("#tPaidB").textContent="− "+RM(c.paidB);$("#tAfterB").textContent=RM(c.leftB);{const d=Math.round((c.tot-c.totB)*100)/100;$("#tVarRow").hidden=!c.nAct;$("#tVarLbl").textContent=`Real vs budget · ${c.nAct} bill${c.nAct===1?"":"s"} entered`;$("#tVar").textContent=(d>0?"+ ":d<0?"− ":"")+RM(Math.abs(d))+(d>0?" over":d<0?" under":"");$("#tVar").classList.toggle("neg",d>0)}
-  $("#tSal").textContent=RM(M.sal);$("#tSalB").textContent=RM(M.sal);$("#tSalBal").textContent=RM(incTot()-c.paid);$("#tSalBalB").textContent=RM(incTot()-c.paidB);{const ot=otherTot();$("#tOtherRow").hidden=!(ot>0);if(ot>0)$("#tOtherIn").textContent="+ "+RM(ot)}{const ci=CL.on&&M.claim>0;$("#tClaimRow").hidden=!ci;if(ci)$("#tClaimIn").textContent="+ "+RM(M.claim);$("#tClaimCardRow").hidden=!(c.claim>0);$("#tClaimCard").textContent=RM(c.claim)+" · not counted"}$("#tPers").textContent=RM(c.pers)+(M.cardOff?" · not counted":M.items.some(i=>i.name===CCNAME)?" · in list":"");const tc=$("#tCount");if(tc)tc.checked=!M.cardOff;
+  $("#tSal").textContent=RM(M.sal);$("#tSalB").textContent=RM(M.sal);$("#tSalBal").textContent=RM(incTot()-c.paid);$("#tSalBalB").textContent=RM(incTot()-c.paidB);{const ot=otherTot();$("#tOtherRow").hidden=!(ot>0);if(ot>0)$("#tOtherIn").textContent="+ "+RM(ot)}{const ci=CL.on&&M.claim>0;$("#tClaimRow").hidden=!ci;if(ci)$("#tClaimIn").textContent="+ "+RM(M.claim);$("#tClaimCardRow").hidden=!(c.claim>0);$("#tClaimCard").textContent=RM(c.claim)+" · not counted"}$("#tPers").textContent=RM(c.pers)+(M.cardOff?" · not counted":M.items.some(i=>isCC(i.name))?" · in list":"");const tc=$("#tCount");if(tc)tc.checked=!M.cardOff;
   const lf=incTot()-c.tot-c.persOut,lfB=incTot()-c.totB-c.persOut;$("#tLeft").textContent=RM(lf);$("#tLeft").classList.toggle("neg",lf<0);$("#tLeftB").textContent=RM(lfB);$("#tLeftB").classList.toggle("neg",lfB<0);
   $("#tBar").style.width=(c.tot?c.paid/c.tot*100:0)+"%";
-  const t=M.lastTick;$("#tLast").textContent=t?`${t.name} ${t.on?"ticked":"unticked"}: ${RM(t.before)} ${t.on?"−":"+"} ${RM(t.amt)} = ${RM(t.after)}`:(c.n&&!c.left?"All commitments paid for "+S.month+".":"Tick a box to deduct it.")}
+  {const n=c.n,np=c.np,pct=c.tot?Math.min(1,c.paid/c.tot):0,C=2*Math.PI*40,good=lf>=0,diff=Math.round((c.tot-c.totB)*100)/100,inH=incTot()-c.paid;
+   $("#tNew").innerHTML=`<div class="top"><div class="ring" aria-label="${np} of ${n} paid"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" stroke="rgba(255,255,255,.18)" stroke-width="9" fill="none"/><circle cx="46" cy="46" r="40" stroke="#5DCAA5" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="${(C*pct).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${np}/${n}<small>paid</small></b></div>
+     <div style="min-width:0"><div class="lbl">${c.left>0.004?"Still to pay":"All paid"}</div><div class="big num">${RM(c.left)}</div><div class="hint">Paid ${RM(c.paid)} · In your account ${RM(inH)}</div></div></div>
+    <div class="tiles"><div class="tile"><span>Cash in</span><b class="num">${RM(incTot())}</b><small>${incTot()-M.sal>0.004?"incl. extra "+RM(incTot()-M.sal):"take-home"}</small></div>
+     <div class="tile"><span>Commitment</span><b class="num">${RM(c.tot+c.persOut)}</b><small>${c.nAct&&Math.abs(diff)>0.004?(diff>0?"+":"−")+RM(Math.abs(diff))+" vs plan":n+" items"}</small></div>
+     <div class="tile ${good?"ok":"bad"}"><span>Balance</span><b class="num">${good?"":"− "}${RM(Math.abs(lf))}</b><small>${good?(lf<incTot()*0.1?"tight":"✓ on track"):"short this month"}</small></div></div>
+    ${c.claim>0?`<div><span class="chipx">Card claims ${RM(c.claim)} · paid from claim account</span></div>`:""}
+    <div class="last num" id="tLast2"></div>`}
+  const t=M.lastTick;$("#tLast").textContent=t?`${t.name} ${t.on?"ticked":"unticked"}: ${RM(t.before)} ${t.on?"−":"+"} ${RM(t.amt)} = ${RM(t.after)}`:(c.n&&!c.left?"All commitments paid for "+S.month+".":"Tick a box to deduct it.");{const l2=$("#tLast2");if(l2)l2.textContent=t?$("#tLast").textContent:""}}
 const opts=(list,v)=>{const l=list.includes(v)||!v?list:[v,...list];return l.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")};
 function editorHTML(x){const isNew=x.row==="new";
   return `<div class="edit"><label>Commitment<input id="eName" value="${esc(x.name)}" placeholder="e.g. Car insurance"></label>
@@ -1378,10 +1487,11 @@ function renderChecklist(){
   const g={};M.items.filter(x=>CL.on||x.name!==REFNAME).forEach(x=>(g[x.cat]=g[x.cat]||[]).push(x));
   const order=[...CATS,...Object.keys(g).filter(c=>!CATS.includes(c))].filter(c=>g[c]);
   const HDR=`<div class="item hd"><span></span><span class="nm">Commitment</span><span class="nums"><span>Budget</span><span>Actual</span></span><span></span><span></span></div>`;
-  $("#clist").innerHTML=(order.length?HDR:"")+order.map(c=>{const L=g[c],t=L.reduce((s,x)=>s+eff(x),0),p=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0);
+  const LK=!!M.link;
+  $("#clist").innerHTML=M.past?`<div class="linkbar"><span style="font-size:20px">🗓️</span><div><b>${esc(S.month||"")} is a past month</b><span>Its record is kept as it was. Profile & setup changes don't touch it. You can still edit it here.</span></div></div>`:`<div class="linkbar${LK?" on":""}"><label class="sw"><input type="checkbox" id="clLink" ${LK?"checked":""}><i></i></label><div><b>${LK?"Follows Profile & setup":"Own amounts for "+esc(S.month||"this month")}</b><span>${LK?"To change an amount, edit Profile & setup. Past months are not touched.":"Changes here stay in "+esc(S.month||"this month")+" only. Switch on to copy Profile & setup again."}</span></div>${LK?'<button id="clGoSetup">Profile & setup</button>':""}</div>`+(order.length?HDR:"")+order.map(c=>{const L=g[c],t=L.reduce((s,x)=>s+eff(x),0),p=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0);
     return `<div class="grp"><h3>${icon(cs(c))}<span class="t">${esc(c)}</span><span class="num" data-gcat="${esc(c)}">${RM(p)} / ${RM(t)}</span></h3>`+
-    L.map(x=>EDIT.row===x.row?editorHTML(x):`<div class="item${x.paid?" paid":""}${M.cardOff&&x.name===CCNAME?" off":""}" ${M.cardOff&&x.name===CCNAME?'style="opacity:.45" title="Not counted this month"':""}><input type="checkbox" class="tick" data-tick="${x.row}" ${x.paid?"checked":""} ${M.cardOff&&x.name===CCNAME?"disabled":""} aria-label="Paid: ${esc(x.name)}"><span class="nm" data-toggle="${x.row}">${esc(x.name)} <small>· ${esc(x.type)}${M.cardOff&&x.name===CCNAME?" · not counted":""}</small></span><span class="nums"><span class="amt">${x.amt.toFixed(2)}</span>${x.name===CCNAME||x.name===REFNAME?`<span class="amt" style="opacity:.6">auto</span>`:`<input type="number" class="act${x.act!=null&&x.act>x.amt+0.004?" over":x.act!=null&&x.act<x.amt-0.004?" under":""}" step="0.01" min="0" inputmode="decimal" data-act="${x.row}" value="${x.act==null?"":x.act}" placeholder="actual" aria-label="Actual amount for ${esc(x.name)}" title="${x.act==null?"Type the real bill when you know it":"Budget "+x.amt.toFixed(2)+", real "+x.act.toFixed(2)}">`}</span><span class="mv"><button class="pen" data-mv="${x.row}:-1" aria-label="Move ${esc(x.name)} up" title="Move up">▲</button><button class="pen" data-mv="${x.row}:1" aria-label="Move ${esc(x.name)} down" title="Move down">▼</button></span><button class="pen" data-edit="${x.row}" aria-label="Edit ${esc(x.name)}" title="Edit">✎</button></div>`).join("")+"</div>"}).join("")||`<div class="sub">No commitments on this month yet.</div>`;
-  $("#clist").insertAdjacentHTML("beforeend",EDIT.row==="new"?editorHTML({row:"new",name:"",cat:"Housing",amt:0,type:"Fixed cost"}):`<div class="row" style="margin-top:12px"><button data-edit="new">+ Add commitment</button><span class="note">Changes apply to ${esc(S.month||"")}, later months and Profile & setup. Earlier months keep their history.</span></div>`);
+    L.map(x=>EDIT.row===x.row?editorHTML(x):`<div class="item${x.paid?" paid":""}${M.cardOff&&isCC(x.name)?" off":""}" ${M.cardOff&&isCC(x.name)?'style="opacity:.45" title="Not counted this month"':""}><input type="checkbox" class="tick" data-tick="${x.row}" ${x.paid?"checked":""} ${M.cardOff&&isCC(x.name)?"disabled":""} aria-label="Paid: ${esc(x.name)}"><span class="nm" data-toggle="${x.row}">${esc(x.name)} <small>· ${esc(x.type)}${M.cardOff&&isCC(x.name)?" · not counted":""}</small></span><span class="nums"><span class="amt">${x.amt.toFixed(2)}</span>${isCC(x.name)||x.name===REFNAME?`<span class="amt" style="opacity:.6">auto</span>`:`<input type="number" class="act${x.act!=null&&x.act>x.amt+0.004?" over":x.act!=null&&x.act<x.amt-0.004?" under":""}" step="0.01" min="0" inputmode="decimal" data-act="${x.row}" value="${x.act==null?"":x.act}" placeholder="actual" aria-label="Actual amount for ${esc(x.name)}" title="${x.act==null?"Type the real bill when you know it":"Budget "+x.amt.toFixed(2)+", real "+x.act.toFixed(2)}">`}</span>${LK?`<span class="mv"></span><span title="Edit in Profile & setup" style="opacity:.35;text-align:center">🔒</span>`:`<span class="mv"><button class="pen" data-mv="${x.row}:-1" aria-label="Move ${esc(x.name)} up" title="Move up">▲</button><button class="pen" data-mv="${x.row}:1" aria-label="Move ${esc(x.name)} down" title="Move down">▼</button></span><button class="pen" data-edit="${x.row}" aria-label="Edit ${esc(x.name)}" title="Edit">✎</button>`}</div>`).join("")+"</div>"}).join("")||`<div class="sub">No commitments on this month yet.</div>`;
+  $("#clist").insertAdjacentHTML("beforeend",EDIT.row==="new"?editorHTML({row:"new",name:"",cat:"Housing",amt:0,type:"Fixed cost"}):(LK?"":`<div class="row" style="margin-top:12px"><button data-edit="new">+ Add commitment</button><span class="note">Changes apply to ${esc(S.month||"")} only.</span></div>`));
 }
 function renderCats(){
   const t={};liveItems().forEach(x=>t[x.cat]=(t[x.cat]||0)+eff(x));const c=calc();if(c.persOut>0)t["Personal spending"]=c.persOut;
@@ -1396,15 +1506,39 @@ function spEditorHTML(x){return `<tr><td colspan="4"><div class="edit"><label>Da
   <div class="acts"><button class="primary" data-ssave="${x.row}">Save</button><button data-scancel="1">Cancel</button>${x.row==="new"?"":`<span class="spacer"></span><button class="danger" data-sdel="${x.row}">Delete</button>`}</div></div></td></tr>`}
 
 /* ---------- credit cards (one block per card) ---------- */
-const CTAB="Cards";const CD={names:[],loaded:false};
+const CTAB="Cards";const CD={names:[],off:[],meta:{},loaded:false,adding:false};
 const TCOL={Personal:"#EF9F27",Claim:"#7F77DD","In my list":"#1D9E75",Ignore:"#B4B2A9"};
+const BANKS={"Maybank":["#FFC72C","#1A1A1A","#E0A800"],"CIMB":["#E2231A","#fff","#8E0E12"],"Public Bank":["#D6202F","#fff","#7C0F1B"],"RHB":["#0B5FB0","#fff","#06305E"],"Hong Leong":["#13306B","#F2D27A","#0A1B3F"],"AmBank":["#E3342F","#FFD34D","#86140F"],"Bank Islam":["#B0195F","#fff","#5C0B33"],"Affin":["#0E7C86","#fff","#053E47"],"BSN":["#1D4FA0","#FFB400","#0E2A5C"],"Agrobank":["#139A43","#fff","#0A5326"],"Bank Rakyat":["#1B5DAB","#fff","#0D2F5A"],"UOB":["#0B2A6B","#fff","#C8102E"],"HSBC":["#DB0011","#fff","#6E0009"],"OCBC":["#E2231A","#fff","#7A0E0B"],"Standard Chartered":["#0473EA","#fff","#0B8740"],"Alliance Bank":["#00205B","#fff","#C7A14A"],"Other":["#334A6B","#fff","#16233A"]};
+const BANKLIST=Object.keys(BANKS),TIERS=["Standard","Gold","Platinum","Black"];
+function bankGuess(n){const k=String(n).toLowerCase();return /maybank|mbb/.test(k)?"Maybank":/cimb/.test(k)?"CIMB":/public|pbb/.test(k)?"Public Bank":/rhb/.test(k)?"RHB":/hong ?leong|hlb/.test(k)?"Hong Leong":/ambank|\bamb\b/.test(k)?"AmBank":/bank islam|bimb/.test(k)?"Bank Islam":/affin/.test(k)?"Affin":/\bbsn\b|simpanan/.test(k)?"BSN":/agro/.test(k)?"Agrobank":/rakyat/.test(k)?"Bank Rakyat":/uob/.test(k)?"UOB":/hsbc/.test(k)?"HSBC":/ocbc/.test(k)?"OCBC":/standard ?chart|scb/.test(k)?"Standard Chartered":/alliance/.test(k)?"Alliance Bank":"Other"}
+const cMeta=n=>{const m=(CD.meta||{})[n]||{};return{img:m.img||"",bank:m.bank||bankGuess(n),tier:m.tier||(/gold/i.test(n)?"Gold":/platinum/i.test(n)?"Platinum":/infinite|black|world/i.test(n)?"Black":"Standard"),last4:m.last4||""}};
+function cardSkin(n,i){const m=cMeta(n),b=BANKS[m.bank]||BANKS.Other;
+  if(m.tier==="Gold")return{bg:"linear-gradient(125deg,#E9C766 0%,#F8E7A8 28%,#D4AA48 52%,#F3DC92 74%,#B98E2E 100%)",fg:"#3B2A05",plate:b,pat:"#8A6514"};
+  if(m.tier==="Platinum")return{bg:"linear-gradient(125deg,#C9CED6 0%,#F4F6F9 30%,#AEB5C0 55%,#E8EBF0 78%,#8F97A3 100%)",fg:"#1F2733",plate:b,pat:"#5C6573"};
+  if(m.tier==="Black")return{bg:"linear-gradient(125deg,#2A2D33 0%,#101114 55%,#2E3137 100%)",fg:"#E9E6DD",plate:b,pat:"#C8B27A"};
+  return{bg:`linear-gradient(125deg,${b[0]} 0%,${b[0]} 45%,${b[2]} 100%)`,fg:b[1],plate:null,pat:b[1]}}
+function holderName(){const t=String(S.title||"");const k=t.indexOf("–");return (k>=0?t.slice(k+1):"").trim().toUpperCase()||"CARD HOLDER"}
+function bankMark(bank,b){const ini=(bank==="Other"?"•":bank.split(/\s+/).map(w=>w[0]).join("").slice(0,2)).toUpperCase();
+  return `<span class="ccplate" style="background:${b[0]};color:${b[1]}"><i style="border-color:${b[1]}">${esc(ini)}</i>${esc(bank==="Other"?"CARD":bank.toUpperCase())}</span>`}
+function cardFace(n,i,pers,on){const m=cMeta(n),b=BANKS[m.bank]||BANKS.Other,pid="pt"+String(i).replace(/\W/g,"");
+  const foot=`<div class="ccrow ccfoot"><span><small>${esc(holderName())}</small><b class="num">${RM(pers)}</b></span><span class="ccstate">${on?"✓ In checklist":"Not counted"}</span></div>`;
+  if(m.img)return `<div class="ccface ccimg${on?"":" ccoff"}" style="background:#222 url('${m.img}') center/cover;color:#fff"><div class="ccshade"></div>${foot}</div>`;
+  const sk=cardSkin(n,i),nick=n.toLowerCase()===m.bank.toLowerCase()||/^new card/i.test(n)?"":n;
+  return `<div class="ccface${on?"":" ccoff"}" style="background:${sk.bg};color:${sk.fg}">
+    <svg class="ccpat" viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true">${Array.from({length:14},(_,k)=>`<path d="M-20 ${30+k*11} C 60 ${-10+k*11}, 160 ${90+k*11}, 330 ${20+k*11}" stroke="${sk.pat}" stroke-width=".7" fill="none"/>`).join("")}</svg>
+    <svg class="ccswoosh" viewBox="0 0 300 190" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 182 C 80 150, 170 146, 310 168" stroke="${b[0]}" stroke-width="5" fill="none" opacity=".6"/></svg>
+    <div class="ccrow">${bankMark(m.bank,b)}<span class="cctier">${m.tier==="Standard"?"":esc(m.tier.toUpperCase())}<svg class="ccwave" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7a8 8 0 0 1 0 10M12 5a11 11 0 0 1 0 14M16 3a14 14 0 0 1 0 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+    <div class="ccmid"><svg class="ccchip" viewBox="0 0 40 30" aria-hidden="true"><defs><linearGradient id="cg${pid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3A1"/><stop offset=".5" stop-color="#D6B25A"/><stop offset="1" stop-color="#F1D98C"/></linearGradient></defs><rect x="1" y="1" width="38" height="28" rx="5" fill="url(#cg${pid})" stroke="#A9842F"/><path d="M1 10h12M1 20h12M27 10h12M27 20h12M13 1v28M27 1v28M13 15h14" stroke="#A9842F" stroke-width="1.1" fill="none"/></svg>${nick?`<span class="ccname">${esc(nick)}</span>`:""}</div>
+    <div class="ccnum">•••• •••• •••• ${m.last4?esc(m.last4):"••••"}</div>
+    ${foot}</div>`}
 function cardColor(n,i){return /maybank|mbb/i.test(n)?"#EF9F27":/rhb/i.test(n)?"#185FA5":/cimb/i.test(n)?"#D85A30":/affin/i.test(n)?"#1D9E75":/public|pbb/i.test(n)?"#D4537E":/hong ?leong|hlb/i.test(n)?"#534AB7":/touch|tng/i.test(n)?"#378ADD":/cash/i.test(n)?"#639922":POTCOL[i%POTCOL.length]}
 async function loadCards(){try{if(!S.sheets.some(p=>p.title===CTAB)){await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:CTAB,gridProperties:{rowCount:60,columnCount:3}}}}]});await refreshMeta();
       CD.names=[...new Set(M.spend.map(x=>x.src).filter(Boolean))];if(!CD.names.length)CD.names=["Maybank","RHB","Affin"];await saveCards()}
-    else{const v=await get("A4:A60",CTAB);CD.names=v.map(r=>r[0]).filter(Boolean)}CD.loaded=true}catch(e){CD.names=[...new Set(M.spend.map(x=>x.src).filter(Boolean))];CD.loaded=true}
+    else{const v=await get("A4:F60",CTAB);CD.names=v.map(r=>r[0]).filter(Boolean);CD.off=v.filter(r=>r[0]&&/not counted/i.test(String(r[1]||""))).map(r=>String(r[0]));
+      CD.meta={};v.forEach(r=>{if(r&&r[0])CD.meta[r[0]]={bank:BANKLIST.includes(r[2])?r[2]:"",tier:TIERS.includes(r[3])?r[3]:"",last4:String(r[4]||"").replace(/\D/g,"").slice(-4),img:/^data:image\//.test(String(r[5]||""))?String(r[5]):""}})}CD.loaded=true}catch(e){CD.names=[...new Set(M.spend.map(x=>x.src).filter(Boolean))];CD.loaded=true}
   renderSpend()}
-async function saveCards(){await put("A1:A3",[["Your cards"],["One card per row. Spending lines keep the card name in column K of each month."],["Card"]],CTAB);
-  await put("A4:A60",Array.from({length:57},(_,i)=>[CD.names[i]||""]),CTAB)}
+async function saveCards(){await put("A1:F3",[["Your cards","","","","",""],["One card per row. Spending lines keep the card name in column K of each month. Column B: Not counted = left out of the checklist by default for new months.","","","","",""],["Card","In checklist","Bank","Type","Last 4 digits","Picture"]],CTAB);
+  await put("A4:F60",Array.from({length:57},(_,i)=>{const n=CD.names[i];if(!n)return["","","","","",""];const m=cMeta(n);return[n,(CD.off||[]).includes(n)?"Not counted":"Counted",m.bank,m.tier,m.last4?"'"+m.last4:"",m.img||""]}),CTAB)}
 function cardNames(){const set=[...CD.names];M.spend.forEach(x=>{const k=x.src||"Other";if(!set.includes(k))set.push(k)});return set}
 function cardTot(n){const L=M.spend.filter(x=>(x.src||"Other")===n),t={Personal:0,Claim:0,"In my list":0,Ignore:0};L.forEach(x=>{t[TYPES.includes(x.type)?x.type:"Ignore"]+=x.amt});return{L,t,all:t.Personal+t.Claim+t["In my list"]}}
 function cardBlock(n,i){const{L,t,all}=cardTot(n),col=cardColor(n,i);
@@ -1413,6 +1547,10 @@ function cardBlock(n,i){const{L,t,all}=cardTot(n),col=cardColor(n,i);
     <td><span class="row" style="flex-wrap:nowrap;gap:4px"><select class="typ" data-sprow="${x.row}" aria-label="Type" style="border-left:4px solid ${TCOL[x.type]||"#B4B2A9"}">${TYPES.map(o=>`<option ${o===x.type?"selected":""}>${o}</option>`).join("")}</select><button class="pen" data-spedit="${x.row}" aria-label="Edit line">✎</button></span></td></tr>`).join("");
   return `<section class="card pot" style="--pc:${col}" data-card="${esc(n)}">
    <div class="pothead"><span class="picon">${icon(["card",col])}</span><input class="pname" data-cname="${i}" value="${esc(n)}" aria-label="Card name"><button class="yrm" data-cdel="${i}">Remove</button></div>
+   <div class="cctop">${cardFace(n,i,t.Personal+t["In my list"],cardIn(n))}
+     <label class="ccinc"><input type="checkbox" data-ccinc="${esc(n)}" ${cardIn(n)?"checked":""}> <span><b>Count in my ${esc(S.month||"")} checklist</b><br><small class="sub">${cardIn(n)?"Its personal spending is added to <b>Credit Card Expenses</b> under Debt.":"Left out. Use this when the spending is already covered by another commitment (for example Car Maintenance), so it is not charged twice."}</small>
+       <div class="ccmeta"><label>Bank<select data-cmeta="bank" data-cn="${esc(n)}">${BANKLIST.map(b=>`<option ${b===cMeta(n).bank?"selected":""}>${b}</option>`).join("")}</select></label><label>Type<select data-cmeta="tier" data-cn="${esc(n)}">${TIERS.map(b=>`<option ${b===cMeta(n).tier?"selected":""}>${b}</option>`).join("")}</select></label><label>Last 4 digits<input data-cmeta="last4" data-cn="${esc(n)}" value="${esc(cMeta(n).last4)}" inputmode="numeric" maxlength="4" placeholder="1234" style="width:76px"></label>
+         <label>Card picture<span class="row" style="gap:6px;flex-wrap:nowrap"><span class="btn" style="padding:6px 10px;font-size:13px;cursor:pointer;position:relative">${cMeta(n).img?"Change picture":"＋ Add picture"}<input type="file" accept="image/*" data-cpic="${esc(n)}" style="position:absolute;inset:0;opacity:0;cursor:pointer"></span>${cMeta(n).img?`<button data-cpicdel="${esc(n)}" style="padding:6px 10px;font-size:13px">Remove</button>`:""}</span></label></div></span></label></div>
    <div class="cupslot" data-slot="${esc(n)}"></div>
    <div class="potbody"><div class="plist">
      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Merchant</th><th class="r">RM</th><th>Type</th></tr></thead><tbody>${rows||`<tr><td colspan="4" class="sub">No lines for ${esc(S.month||"this month")} yet.</td></tr>`}${EDIT.sp==="new:"+n?spEditorHTML({row:"new",date:"",desc:"",amt:"",src:n,type:"Personal"}):""}</tbody></table></div>
@@ -1432,11 +1570,11 @@ function renderSpend(){$("#upHold").appendChild($("#upBox"));
   $("#spTitle").textContent="Your cards · "+(S.month||"");
   const ns=cardNames();$("#srcList").innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join("");
   const all=M.spend.filter(x=>x.type!=="Ignore").reduce((s,x)=>s+x.amt,0),t={Personal:0,Claim:0};M.spend.forEach(x=>{if(t[x.type]!=null)t[x.type]+=x.amt});
-  $("#cardSum").innerHTML=`<div><span>Cards</span><b>${ns.length}</b></div><div><span>Personal</span><b>${RM(t.Personal)}</b></div><div><span>Claim</span><b>${RM(t.Claim)}</b></div><div><span>Total spending</span><b>${RM(all)}</b></div>`;
+  $("#cardSum").innerHTML=`<div><span>Cards</span><b>${ns.length}</b></div><div><span>Personal</span><b>${RM(t.Personal)}</b></div><div><span>Claim</span><b>${RM(t.Claim)}</b></div><div><span>Total spending</span><b>${RM(all)}</b></div><div title="Personal spending on the cards you ticked. This is the Credit Card Expenses row in your checklist."><span>In checklist (Debt)</span><b>${RM(cardPersonal())}</b></div>`;
   $("#cardBlocks").innerHTML=ns.map(cardBlock).join("")||`<section class="card"><div class="sub">No cards yet. Press + Add card.</div></section>`;
   $("#cardBars").innerHTML=cardBars();placeUpload()}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-cadd],[data-cup],[data-cdel],#cAddCard");if(!b)return;const ss=$("#spStatus");
-  if(b.id==="cAddCard"){let n="New card",k=2;while(cardNames().includes(n))n="New card "+k++;CD.names.push(n);renderSpend();const l=$$("[data-cname]");l[l.length-1].select();try{await saveCards()}catch(_){}return}
+  if(b.id==="cAddCard"){const f=$("#cAddForm");f.hidden=!f.hidden;if(!f.hidden){$("#caBank").innerHTML=BANKLIST.map(x=>`<option>${x}</option>`).join("");$("#caTier").innerHTML=TIERS.map(x=>`<option>${x}</option>`).join("");$("#caName").value="";$("#caLast4").value="";caPrev();$("#caBank").focus()}return}
   if(b.dataset.cadd!=null){EDIT.sp="new:"+b.dataset.cadd;renderSpend();const d=$("#sDesc");if(d)d.focus();return}
   if(b.dataset.cup!=null){const n=b.dataset.cup;if(S.upCard===n&&!S.review.length){S.upCard=null;renderSpend();return}
     if(S.review.length&&S.upCard&&S.upCard!==n){status($("#saveStatus"),"Save or discard the lines for "+S.upCard+" first.","err");return}
@@ -1444,26 +1582,62 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-cadd
   if(b.dataset.cdel!=null){const n=cardNames()[+b.dataset.cdel];if(cardTot(n).L.length){status(ss,`${n} has lines in ${S.month}. Move or delete them first.`,"err");return}
     if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Confirm?";setTimeout(()=>{if(b.isConnected){b.classList.remove("armed");b.textContent="Remove"}},4000);return}
     CD.names=CD.names.filter(x=>x!==n);renderSpend();try{await saveCards();status(ss,n+" removed.","ok")}catch(err){status(ss,errText(err),"err")}}});
+async function renameCard(old,nu){const k=CD.names.indexOf(old);if(k>=0)CD.names[k]=nu;else CD.names.push(nu);if((M.ccOff||[]).includes(old)){M.ccOff=M.ccOff.map(z=>z===old?nu:z);await put("P8",[[JSON.stringify(M.ccOff)]])}CD.off=(CD.off||[]).map(z=>z===old?nu:z);if(CD.meta[old]){CD.meta[nu]=CD.meta[old];delete CD.meta[old]}
+    for(const x of M.spend.filter(x=>(x.src||"Other")===old)){x.src=nu;await put("K"+x.row,[[nu]])}await saveCards()}
 document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.cname==null)return;const old=cardNames()[+t.dataset.cname],nu=t.value.trim();if(!nu||nu===old){t.value=old;return}
   if(cardNames().includes(nu)){status($("#spStatus"),"You already have a card called "+nu+".","err");t.value=old;return}
-  const ss=$("#spStatus");try{const k=CD.names.indexOf(old);if(k>=0)CD.names[k]=nu;else CD.names.push(nu);
-    for(const x of M.spend.filter(x=>(x.src||"Other")===old)){x.src=nu;await put("K"+x.row,[[nu]])}await saveCards();renderSpend();status(ss,`Renamed to ${nu}.`,"ok")}catch(err){status(ss,errText(err),"err")}});
-
+  const ss=$("#spStatus");try{await renameCard(old,nu);renderSpend();status(ss,`Renamed to ${nu}.`,"ok")}catch(err){status(ss,errText(err),"err")}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.ccinc==null)return;const n=t.dataset.ccinc,ss=$("#spStatus"),was=[...(M.ccOff||[])];
+  const set=new Set(M.ccOff||[]);if(t.checked)set.delete(n);else set.add(n);M.ccOff=[...set];CD.off=[...M.ccOff];renderSpend();
+  try{await put("P8",[[JSON.stringify(M.ccOff)]]);await saveCards().catch(()=>{});await syncCardItem(true);renderAll();
+    status(ss,t.checked?`${n} is counted in your ${S.month} checklist (Credit Card Expenses, under Debt).`:`${n} is left out of your ${S.month} checklist.`,"ok")}
+  catch(err){M.ccOff=was;renderSpend();status(ss,"Not saved: "+errText(err),"err")}});
+function caPrev(){const bank=$("#caBank").value,tier=$("#caTier").value,nm=$("#caName").value.trim()||bank,l4=$("#caLast4").value.replace(/\D/g,"").slice(-4);
+  const keep=CD.meta[nm];CD.meta[nm]={bank,tier,last4:l4};$("#caPrev").innerHTML=`<div class="sub" style="margin-bottom:6px">Preview</div>`+cardFace(nm,99,0,true);if(keep)CD.meta[nm]=keep;else delete CD.meta[nm]}
+document.addEventListener("input",e=>{if(e.target.closest&&e.target.closest("#cAddForm"))caPrev()});
+document.addEventListener("change",e=>{if(e.target.id==="caBank"){const n=$("#caName");if(!n.value.trim()||BANKLIST.includes(n.value.trim()))n.value=e.target.value==="Other"?"":e.target.value}if(e.target.closest&&e.target.closest("#cAddForm"))caPrev()});
+document.addEventListener("click",async e=>{const b=e.target.closest("#caSave,#caCancel");if(!b)return;const f=$("#cAddForm"),ss=$("#spStatus");
+  if(b.id==="caCancel"){f.hidden=true;return}
+  const bank=$("#caBank").value;let n=$("#caName").value.trim()||bank;if(n==="Other")n="My card";
+  if(cardNames().includes(n)){status(ss,"You already have a card called "+n+". Give this one a different name.","err");return}
+  CD.names.push(n);CD.meta[n]={bank,tier:$("#caTier").value,last4:$("#caLast4").value.replace(/\D/g,"").slice(-4)};f.hidden=true;renderSpend();
+  try{await saveCards();status(ss,n+" added.","ok");const el=document.querySelector(`[data-card="${CSS.escape(n)}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}catch(err){status(ss,errText(err),"err")}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.cmeta==null||t.type==="file")return;const n=t.dataset.cn,m=cMeta(n),ss=$("#spStatus");
+  m[t.dataset.cmeta]=t.dataset.cmeta==="last4"?t.value.replace(/\D/g,"").slice(-4):t.value;CD.meta[n]=m;
+  try{let nn=n;if(t.dataset.cmeta==="bank"&&(BANKLIST.includes(n)||/^new card/i.test(n))&&t.value!=="Other"&&!cardNames().includes(t.value)){nn=t.value;await renameCard(n,nn)}else await saveCards();
+    renderSpend();status(ss,nn!==n?`Bank set to ${t.value}. Card renamed from ${n} to ${nn}; its spending lines moved with it.`:n+" updated.","ok")}catch(err){status(ss,errText(err),"err")}});
+/* own card picture: cropped to card shape and kept small */
+function cardPic(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error("Couldn't read that picture."));r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("That file is not a picture."));im.onload=()=>{
+  const W=520,H=Math.round(W/1.586),R=W/H;let sw=im.width,sh=im.height,sx=0,sy=0;if(sw/sh>R){sw=sh*R;sx=(im.width-sw)/2}else{sh=sw/R;sy=(im.height-sh)/2}
+  const c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(im,sx,sy,sw,sh,0,0,W,H);res(c.toDataURL("image/jpeg",.82))};im.src=r.result};r.readAsDataURL(file)})}
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.cpic==null)return;const n=t.dataset.cpic,f=t.files&&t.files[0],ss=$("#spStatus");t.value="";if(!f)return;
+  try{status(ss,"Adding the picture…");const url=await cardPic(f);const m=cMeta(n);m.img=url;CD.meta[n]=m;renderSpend();await saveCards();status(ss,"Picture added to "+n+". Tip: use a picture that doesn't show your full card number.","ok")}catch(err){status(ss,err.message||errText(err),"err")}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cpicdel]");if(!b)return;const n=b.dataset.cpicdel,m=cMeta(n);delete m.img;CD.meta[n]=m;renderSpend();try{await saveCards();status($("#spStatus"),"Picture removed from "+n+".","ok")}catch(err){status($("#spStatus"),errText(err),"err")}});
 /* ---------- one checklist item for personal spending on all cards ---------- */
-const CCNAME="Credit card – personal (all cards)";
-const isOldLink=x=>x.cat==="Credit card"&&/ card – (personal|claims)/.test(x.name)&&x.name!==CCNAME;
-function cardPersonal(){return Math.round(M.spend.filter(x=>x.type==="Personal"||x.type==="In my list").reduce((s,x)=>s+x.amt,0)*100)/100}
+const CCNAME="Credit Card Expenses",CCOLD="Credit card – personal (all cards)",CCCAT="Debt";
+const isCC=n=>n===CCNAME||n===CCOLD;
+const cardIn=n=>!(M.ccOff||[]).includes(n||"Other");
+const isOldLink=x=>x.cat==="Credit card"&&/ card – (personal|claims)/.test(x.name)&&!isCC(x.name);
+function cardPersonal(){return Math.round(M.spend.filter(x=>(x.type==="Personal"||x.type==="In my list")&&cardIn(x.src)).reduce((s,x)=>s+x.amt,0)*100)/100}
 let ccBusy=false;
 async function syncCardItem(quiet){if(!S.month||ccBusy)return;ccBusy=true;const st=$("#spStatus");
   try{const tot=cardPersonal();let msg="";
     for(const o of M.items.filter(isOldLink)){await put("A"+o.row+":E"+o.row,[["","","","",""]]);M.items=M.items.filter(i=>i!==o);msg="Old per-card items replaced by one total. "}
-    let x=M.items.find(i=>i.name===CCNAME);
-    if(!x&&tot>0){const row=Math.max(FR-1,...M.items.map(i=>i.row))+1;await put("A"+row+":E"+row,[[false,CCNAME,"Credit card",tot,"Guilt-free"]]);M.items.push({row,paid:false,name:CCNAME,cat:"Credit card",amt:tot,type:"Guilt-free"});msg+=`Added ${RM(tot)} to your ${S.month} checklist.`}
+    let x=M.items.find(i=>isCC(i.name));
+    if(x&&(x.name!==CCNAME||x.cat!==CCCAT)){await put("B"+x.row+":C"+x.row,[[CCNAME,CCCAT]]);x.name=CCNAME;x.cat=CCCAT;msg+="Card spending moved to Debt as Credit Card Expenses. "}
+    if(!x&&tot>0){const row=Math.max(FR-1,...M.items.map(i=>i.row))+1;await put("A"+row+":E"+row,[[false,CCNAME,CCCAT,tot,"Guilt-free"]]);M.items.push({row,paid:false,name:CCNAME,cat:CCCAT,amt:tot,type:"Guilt-free"});msg+=`Added ${RM(tot)} to your ${S.month} checklist.`}
     else if(x&&Math.abs(x.amt-tot)>0.004){if(tot<=0&&!x.paid){await put("A"+x.row+":E"+x.row,[["","","","",""]]);M.items=M.items.filter(i=>i!==x);msg+="Card personal total is now RM 0, removed from the checklist."}
       else{const was=x.paid&&tot>x.amt;await put("D"+x.row,[[tot]]);x.amt=tot;if(was){await put("A"+x.row,[[false]]);x.paid=false}msg+=`Checklist card total updated to ${RM(tot)}.`+(was?" Unticked, because the total went up after you ticked it.":"")}}
     if(msg){renderAll();if(!quiet)status(st,msg,"ok")}}
   catch(e){status(st,"Couldn't update the checklist: "+errText(e),"err")}ccBusy=false}
 
+document.addEventListener("click",e=>{if(e.target.closest("#clGoSetup"))openSetup(false)});
+document.addEventListener("change",async e=>{if(e.target.id!=="clLink")return;const t=e.target,st=$("#clStatus"),on=t.checked;
+  if(on&&!confirm("Copy your Profile & setup list into "+S.month+"?\n\nIts commitments will match Profile & setup from now on. Ticks and actual amounts are kept. Other months are not touched.")){t.checked=false;return}
+  t.disabled=true;try{await put("P9",[[on?"LINK":"OWN"]]);M.link=on;
+    if(on){const L=await tplList();if(L.length)await applyToMonth(S.month,L);await loadMonth();status(st,S.month+" now follows Profile & setup.","ok")}
+    else{renderChecklist();status(st,S.month+" keeps its own amounts now. Edit them here.","ok")}}
+  catch(err){t.checked=!on;status(st,"Not saved: "+errText(err),"err")}t.disabled=false});
 /* ---------- clicks & changes for checklist / spending ---------- */
 document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.act!=null){const x=M.items.find(i=>i.row===+t.dataset.act);if(!x)return;const old=x.act;x.act=t.value.trim()===""?null:Math.max(0,Math.round(num(t.value)*100)/100);
@@ -1679,15 +1853,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("#fcAll");i
 const WTAB="WhatIf",WI={loaded:false,list:[],snaps:[],sel:0,timer:null};
 async function loadWhatIf(){if(WI.loaded)return;
   if(!S.sheets.some(p=>p.title===WTAB)){await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:WTAB,gridProperties:{rowCount:80,columnCount:3}}}}]});await refreshMeta();await put("A1",[["What-if scenarios (one per row)"]],WTAB)}
-  const v=await get("A3:A60",WTAB).catch(()=>[]);const all=v.map(r=>{try{return JSON.parse(r[0])}catch(e){return null}}).filter(Boolean);WI.snaps=all.filter(x=>x.snap&&x.rp);WI.list=all.filter(x=>!x.snap&&x.rows);WI.list.forEach(sc=>{if(sc.cardOn===undefined){const i=sc.rows.findIndex(r=>r.n===CCNAME);sc.cardOn=false;sc.cardAmt=i>=0?sc.rows[i].a:wiCardNow();if(i>=0)sc.rows.splice(i,1)}});
+  const v=await get("A3:A60",WTAB).catch(()=>[]);const all=v.map(r=>{try{return JSON.parse(r[0])}catch(e){return null}}).filter(Boolean);WI.snaps=all.filter(x=>x.snap&&x.rp);WI.list=all.filter(x=>!x.snap&&x.rows);WI.list.forEach(sc=>{if(sc.cardOn===undefined){const i=sc.rows.findIndex(r=>isCC(r.n));sc.cardOn=false;sc.cardAmt=i>=0?sc.rows[i].a:wiCardNow();if(i>=0)sc.rows.splice(i,1)}});
   WI.sel=Math.min(Math.max(0,+ls.get("md.wi")||0),Math.max(0,WI.list.length-1));WI.loaded=true}
 window.addEventListener("mw-g-ok",()=>{const st=document.getElementById("wiStatus");if(st&&/Connecting to your Google Drive|Tap Reconnect/.test(st.textContent)){queueSync();st.textContent=st.textContent.replace(/Saved on this device\. Connecting to your Google Drive… if a Google window opens, choose your account\.|Saved on this device\. Tap Reconnect at the top to send it to your Google Drive too\./,"Saved on this device and to your Google Drive.");st.className="status ok"}});
 function wiDriveNote(){const g=window.mwG?window.mwG():{email:"",ok:false};return g.email?(g.ok?{t:"Saved on this device and to your Google Drive.",c:"ok"}:{t:"Saved on this device. Connecting to your Google Drive… if a Google window opens, choose your account.",c:""}):{t:"Saved on this device only. Sign in with Google at the top to keep it in your Google Drive too.",c:""}}
 function wiSaveSoon(){clearTimeout(WI.timer);WI.saving=true;status($("#wiStatus"),"Saving…");WI.timer=setTimeout(async()=>{try{await loadWhatIf();{const all=WI.list.concat(WI.snaps);await put("A3:A60",Array.from({length:58},(_,i)=>[all[i]?JSON.stringify(all[i]):""]),WTAB)};WI.saving=false;{const n=wiDriveNote(),pm=WI.pdfMsg||"";WI.pdfMsg="";status($("#wiStatus"),n.t+(pm?" "+pm:""),n.c)}queueSync()}catch(e){WI.saving=false;status($("#wiStatus"),"Not saved: "+errText(e),"err")}},120)}
 function wiFromNow(name){const inc=S.inc||{};const g0=(inc.basic||0)+(inc.allow||0)+(M.ot||0),d0=Math.round((g0-M.sal)*100)/100;return{id:Date.now(),name,basic:inc.basic||0,allow:inc.allow||0,ot:M.ot||0,dedOv:d0>0?d0:"",dedCopied:d0>0?d0:null,raise:FC.def!=null?FC.def:3,grow:3,
-  rows:M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME).map(x=>({n:x.name,c:x.cat,a:x.amt,on:true})),cardOn:false,cardAmt:wiCardNow()}}
-const wiNowRows=()=>M.items.filter(x=>x.name!==REFNAME&&x.name!==CCNAME);
-function wiCardNow(){const x=M.items.find(i=>i.name===CCNAME);return x?x.amt:0}
+  rows:M.items.filter(x=>x.name!==REFNAME&&!isCC(x.name)).map(x=>({n:x.name,c:x.cat,a:x.amt,on:true})),cardOn:false,cardAmt:wiCardNow()}}
+const wiNowRows=()=>M.items.filter(x=>x.name!==REFNAME&&!isCC(x.name));
+function wiCardNow(){const x=M.items.find(i=>isCC(i.name));return x?x.amt:0}
 function wiYear(){return S.month?yrOf(S.month):new Date().getFullYear()}
 const wiAuto=(g,k)=>statCalc(g,S.prof,wiYear()+k).total;
 function wiDed(g,k,g0,d0){const a0=wiAuto(g0,0);return d0!=null&&d0!==""&&a0>0?num(d0)*wiAuto(g,k)/a0:wiAuto(g,k)}
@@ -1735,8 +1909,8 @@ function wiGroups(sc){const order=CATS.slice();sc.rows.forEach(r=>{if(!order.inc
 function renderWhatIfRes(){if(!WI.list.length||!S.inc)return;const sc=WI.list[WI.sel],yr=wiYear(),nowRows=wiNowRows(),nowByName={};nowRows.forEach(x=>nowByName[x.name]=x.amt);
   $$("[data-wig]").forEach(el=>{const c=el.dataset.wig,a=sc.rows.filter(r=>r.c===c&&r.on).reduce((q,r)=>q+(+r.a||0),0),n=nowRows.filter(x=>x.cat===c).reduce((q,x)=>q+x.amt,0),same=Math.abs(a-n)<0.005;el.textContent="· "+RM(a)+(same?"":" (now "+RM(n)+")");el.style.color=same?"":a>n?"var(--crit)":"var(--good)"});
   sc.rows.forEach((r,i)=>{const el=$("#wiD"+i);if(!el)return;const n=nowByName[r.n];el.textContent=!r.on?(n!=null?"dropped":""):n==null?"new":Math.abs(r.a-n)<0.005?"same":(r.a>n?"+ ":"− ")+Math.abs(r.a-n).toFixed(2);el.style.color=!r.on||n==null||r.a>n?"var(--crit)":"var(--good)";if(r.on&&n!=null&&Math.abs(r.a-n)<0.005)el.style.color="var(--muted)";if(!r.on&&n!=null)el.style.color="var(--good)"});
-  const nowC=sc.cardOn?nowRows.concat([{name:CCNAME,cat:"Credit card",amt:wiCardNow()}]):nowRows;
-  const on=sc.rows.filter(r=>r.on&&(+r.a||0)>0).concat(sc.cardOn&&(+sc.cardAmt||0)>0?[{n:CCNAME,c:"Credit card",a:+sc.cardAmt,on:true}]:[]),p0=wiPay(sc,0),n0=wiNowPay(0),cS=on.reduce((s,r)=>s+r.a,0),cN=nowC.reduce((s,x)=>s+x.amt,0),lS=p0.th-cS,lN=n0.th-cN,
+  const nowC=sc.cardOn?nowRows.concat([{name:CCNAME,cat:CCCAT,amt:wiCardNow()}]):nowRows;
+  const on=sc.rows.filter(r=>r.on&&(+r.a||0)>0).concat(sc.cardOn&&(+sc.cardAmt||0)>0?[{n:CCNAME,c:CCCAT,a:+sc.cardAmt,on:true}]:[]),p0=wiPay(sc,0),n0=wiNowPay(0),cS=on.reduce((s,r)=>s+r.a,0),cN=nowC.reduce((s,x)=>s+x.amt,0),lS=p0.th-cS,lN=n0.th-cN,
     pctS=p0.th>0?lS/p0.th*100:0,pctN=n0.th>0?lN/n0.th*100:0,debtS=on.filter(r=>r.c==="Debt").reduce((s,r)=>s+r.a,0),debtN=nowRows.filter(x=>x.cat==="Debt").reduce((s,x)=>s+x.amt,0);
   const d=(a,b,inv)=>{const v=Math.round((a-b)*100)/100;return `<td class="r num${(inv?v>0:v<0)?" neg":""}">${v>0?"+ ":v<0?"− ":""}${RM(Math.abs(v))}</td>`};
   let verdict,cls;if(lS<0){cls="crit";verdict=`<b>Not affordable as planned.</b> You would be short by ${RM(-lS)} every month.`}else if(pctS<10){cls="warn";verdict=`<b>Tight.</b> Only ${RM(lS)} left (${pctS.toFixed(1)}% of take-home). It works on paper but one bad month breaks it.`}else{cls="good";verdict=`<b>You can afford it.</b> ${RM(lS)} left every month (${pctS.toFixed(1)}% of take-home).`}
@@ -1809,8 +1983,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
 /* ---------- What-if: save a frozen copy + PDF ---------- */
 let jspdfReady=null;const jspdfLib=()=>{if(!jspdfReady)jspdfReady=loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js").then(()=>window.jspdf.jsPDF);return jspdfReady};
 const pdfRM=v=>(v<0?"-":"")+"RM "+Math.abs(v).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
-function wiReport(sc){const yr=wiYear(),nowRows=wiNowRows(),nowC=sc.cardOn?nowRows.concat([{name:CCNAME,cat:"Credit card",amt:wiCardNow()}]):nowRows,
-  on=sc.rows.filter(r=>r.on&&(+r.a||0)>0).concat(sc.cardOn&&(+sc.cardAmt||0)>0?[{n:CCNAME,c:"Credit card",a:+sc.cardAmt,on:true}]:[]),p0=wiPay(sc,0),n0=wiNowPay(0),
+function wiReport(sc){const yr=wiYear(),nowRows=wiNowRows(),nowC=sc.cardOn?nowRows.concat([{name:CCNAME,cat:CCCAT,amt:wiCardNow()}]):nowRows,
+  on=sc.rows.filter(r=>r.on&&(+r.a||0)>0).concat(sc.cardOn&&(+sc.cardAmt||0)>0?[{n:CCNAME,c:CCCAT,a:+sc.cardAmt,on:true}]:[]),p0=wiPay(sc,0),n0=wiNowPay(0),
   cS=on.reduce((s,r)=>s+r.a,0),cN=nowC.reduce((s,x)=>s+x.amt,0),lS=p0.th-cS,lN=n0.th-cN,pctS=p0.th>0?lS/p0.th*100:0,pctN=n0.th>0?lN/n0.th*100:0,
   debtS=on.filter(r=>r.c==="Debt").reduce((s,r)=>s+r.a,0),debtN=nowRows.filter(x=>x.cat==="Debt").reduce((s,x)=>s+x.amt,0);
   let verdict,cls;if(lS<0){cls="crit";verdict=`Not affordable as planned. You would be short by ${pdfRM(-lS)} every month.`}else if(pctS<10){cls="warn";verdict=`Tight. Only ${pdfRM(lS)} left (${pctS.toFixed(1)}% of take-home). It works on paper but one bad month breaks it.`}else{cls="good";verdict=`You can afford it. ${pdfRM(lS)} left every month (${pctS.toFixed(1)}% of take-home).`}
@@ -2097,7 +2271,8 @@ function potHTML(p,i){
       ${incPct(p)?`<label>Backpay months<select data-pbpm="${i}">${Array.from({length:13},(_,k)=>k).map(k=>`<option value="${k}" ${bpMonths(p)===k?"selected":""}>${k===0?"None":k+" ("+MSHORT.slice(0,k).join(", ")+")"}</option>`).join("")}</select></label>`:""}`:""}
       <label>${p.basis?"Bonus (RM, auto)":"Amount (RM)"}<input class="num" type="number" step="0.01" min="0" data-pk="amt" data-p="${i}" value="${p.amt?(p.basis?p.amt.toFixed(2):p.amt):""}" placeholder="0.00" style="text-align:right" inputmode="decimal" ${p.basis?"readonly":""}></label>
       ${p.stat&&isPerf(p)?`<label>Bonus + backpay (RM)<input class="num" value="${gross(p).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}" readonly style="text-align:right" aria-label="Bonus plus backpay"></label>
-      <label>New basic (RM)<input class="num" value="${(basicNow()+incAmt(p)).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}" readonly style="text-align:right" aria-label="New basic salary"></label>`:""}
+      <label>New basic (RM)<input class="num" value="${(basicNow()+incAmt(p)).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}" readonly style="text-align:right" aria-label="New basic salary"></label>
+      ${incPct(p)?`<label>Increase a month (RM)<input class="num" value="+${incAmt(p).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2})}" readonly style="text-align:right;color:#0F6E56;font-weight:700" aria-label="Salary increase a month"></label>`:""}`:""}
     </div>
     ${isManual(p)?"":`<div class="pbasis"><label><input type="checkbox" data-pstat="${i}" ${p.stat?"checked":""}> Paid through payroll (EPF and tax are deducted)</label><span data-pnote="${i}">${basisNote(p)}</span></div>${incNote(p)}`}
     <div class="potbody">
@@ -2243,23 +2418,28 @@ $("#svReload").onclick=()=>refreshAll();
 
 /* ---------- yearly commitments ---------- */
 const YTAB="Yearly Commitments",MFULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
-const Y={loaded:false,rows:[]};
+const Y={loaded:false,rows:[],all:[],year:new Date().getFullYear()};
+const yNow=()=>new Date().getFullYear();
+function yMerge(){Y.rows.forEach(r=>r.yr=Y.year);Y.all=Y.all.filter(r=>r.yr!==Y.year).concat(Y.rows)}
+function yYears(){return [...new Set([yNow(),Y.year,...Y.all.map(r=>r.yr)])].sort((a,b)=>a-b)}
+function ySet(y){yMerge();Y.year=y;Y.rows=Y.all.filter(r=>r.yr===y);Y.undo=null}
 async function loadYearly(){const st=$("#yStatus");status(st,"Loading…");
   try{if(!S.sheets.some(p=>p.title===YTAB)){
       await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:YTAB,gridProperties:{rowCount:220,columnCount:6}}}}]});
-      await refreshMeta();Y.rows=[];Y.loaded=true;await saveYearly(true)}
-    else{const v=await get("A4:E200",YTAB);Y.rows=v.filter(r=>r[1]).map(r=>({done:String(r[0]).toUpperCase()==="TRUE",name:r[1],amt:num(r[2]),m:Math.max(0,MFULL.findIndex(x=>x.toLowerCase()===String(r[3]||"").trim().toLowerCase())),remark:r[4]||""}));Y.loaded=true}
+      await refreshMeta();Y.rows=[];Y.all=[];Y.loaded=true;await saveYearly(true)}
+    else{const v=await get("A4:F200",YTAB);Y.all=v.filter(r=>r[1]).map(r=>({done:String(r[0]).toUpperCase()==="TRUE",name:r[1],amt:num(r[2]),m:Math.max(0,MFULL.findIndex(x=>x.toLowerCase()===String(r[3]||"").trim().toLowerCase())),remark:r[4]||"",yr:num(r[5])||yNow()}));
+      const ys=[...new Set(Y.all.map(r=>r.yr))];Y.year=ys.includes(Y.year)?Y.year:ys.includes(yNow())||!ys.length?yNow():Math.max(...ys);Y.rows=Y.all.filter(r=>r.yr===Y.year);Y.loaded=true}
     status(st,"");renderYearly()}catch(e){status(st,errText(e),"err")}}
 let yTimer=null;
 function queueY(){clearTimeout(yTimer);status($("#yStatus"),"Typing…");yTimer=setTimeout(()=>saveYearly(false),1000)}
 async function saveYearly(quiet){yTimer=null;
-  const rows=Y.rows.filter(r=>String(r.name).trim()).map(r=>[!!r.done,r.name,r.amt,MFULL[r.m],r.remark]);
-  try{await put("A1:E3",[["Yearly commitments","","","",""],["Tick column A when paid. Monthly saving = total ÷ 12.","","","",""],["Done","Commitment","Price (RM)","Month","Remark"]],YTAB);
-    await put("A4:E200",Array.from({length:197},(_,i)=>rows[i]||["","","","",""]),YTAB);
+  yMerge();const rows=Y.all.map((r,i)=>[r,i]).sort((a,b)=>a[0].yr-b[0].yr||a[1]-b[1]).map(x=>x[0]).filter(r=>String(r.name).trim()).map(r=>[!!r.done,r.name,r.amt,MFULL[r.m],r.remark,r.yr]);
+  try{await put("A1:F3",[["Yearly commitments","","","","",""],["Tick column A when paid. Monthly saving = total ÷ 12. Column F is the year; each year has its own list.","","","","",""],["Done","Commitment","Price (RM)","Month","Remark","Year"]],YTAB);
+    await put("A4:F200",Array.from({length:197},(_,i)=>rows[i]||["","","","","",""]),YTAB);
     if(!quiet)status($("#yStatus"),"Saved to your sheet.","ok")}catch(e){status($("#yStatus"),"Not saved: "+errText(e),"err")}}
-function yState(r){const now=new Date().getMonth();if(r.done)return["d","Done"];if(r.m<now)return["o","Overdue"];if(r.m===now)return["n","This month"];if(r.m===now+1)return["n","Next month"];return["l",MFULL[r.m].slice(0,3)]}
+function yState(r){const now=new Date().getMonth();if(r.done)return["d","Done"];if(Y.year<yNow())return["o","Not paid"];if(Y.year>yNow())return["l",MFULL[r.m].slice(0,3)];if(r.m<now)return["o","Overdue"];if(r.m===now)return["n","This month"];if(r.m===now+1)return["n","Next month"];return["l",MFULL[r.m].slice(0,3)]}
 function renderYearly(){
-  $("#yYear").textContent="Year "+new Date().getFullYear();
+  $("#yYear").textContent="Year "+Y.year;$("#ySel").innerHTML=yYears().map(y=>`<option value="${y}" ${y===Y.year?"selected":""}>${y}${y===yNow()?" (this year)":""}</option>`).join("");
   $("#yRows").innerHTML=Y.rows.map((r,i)=>{const[c,t]=yState(r);return `<div class="yr ${r.done?"done":""}" data-yr="${i}">
     <input type="checkbox" class="tick" data-yt="${i}" ${r.done?"checked":""} aria-label="Paid: ${esc(r.name)}">
     <span class="no">${i+1}</span>
@@ -2270,9 +2450,9 @@ function renderYearly(){
     <span class="ys ${c}">${t}</span>
     <button class="yrm" data-ydel="${i}" aria-label="Remove ${esc(r.name)}">Remove</button></div>`}).join("")||`<div class="sub">No yearly commitments yet. Press + Add yearly commitment.</div>`;
   renderYTot()}
-function renderYTot(){const tot=Y.rows.reduce((s,r)=>s+r.amt,0),paid=Y.rows.filter(r=>r.done).reduce((s,r)=>s+r.amt,0),now=new Date().getMonth();
-  const over=Y.rows.filter(r=>!r.done&&r.m<now).reduce((s,r)=>s+r.amt,0),soon=Y.rows.filter(r=>!r.done&&(r.m===now||r.m===now+1)).reduce((s,r)=>s+r.amt,0);
-  $("#yTot").innerHTML=`<div><span>Total per year</span><b>${RM(tot)}</b></div><div><span>Monthly saving needed</span><b>${RM(tot/12)}</b></div><div><span>Paid this year</span><b>${RM(paid)}</b></div><div><span>Still to pay</span><b>${RM(tot-paid)}</b></div><div><span>Due this & next month</span><b class="${soon?"neg":""}">${RM(soon)}</b></div>`;
+function renderYTot(){const tot=Y.rows.reduce((s,r)=>s+r.amt,0),paid=Y.rows.filter(r=>r.done).reduce((s,r)=>s+r.amt,0),now=Y.year===yNow()?new Date().getMonth():Y.year<yNow()?12:-1;
+  const over=Y.rows.filter(r=>!r.done&&r.m<now).reduce((s,r)=>s+r.amt,0),soon=Y.year===yNow()?Y.rows.filter(r=>!r.done&&(r.m===now||r.m===now+1)).reduce((s,r)=>s+r.amt,0):0;
+  $("#yTot").innerHTML=`<div><span>Total for ${Y.year}</span><b>${RM(tot)}</b></div><div><span>Monthly saving needed</span><b>${RM(tot/12)}</b></div><div><span>Paid in ${Y.year}</span><b>${RM(paid)}</b></div><div><span>Still to pay</span><b>${RM(tot-paid)}</b></div><div><span>Due this & next month</span><b class="${soon?"neg":""}">${RM(soon)}</b></div>`;
   const per=MFULL.map((_,k)=>Y.rows.filter(r=>r.m===k).reduce((s,r)=>s+r.amt,0)),mx=Math.max(1,...per);
   $("#yMonths").innerHTML=per.map((v,k)=>`<div class="${k===now?"now":""}" title="${MFULL[k]}: ${RM(v)}"><span class="num">${v?Math.round(v):""}</span><span class="bw"><i style="height:${Math.max(2,v/mx*70)}px;${k===now?"background:var(--brass)":""}"></i></span><span>${MFULL[k].slice(0,3)}</span></div>`).join("");
   const has=M.items.some(x=>/yearly|tahunan/i.test(x.name)),need=Math.ceil(tot/12*100)/100;
@@ -2296,6 +2476,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-ydel
       renderAll();renderYTot();status(st,`Added ${RM(amt)} to ${S.month} and to your Commitments tab, so every new month has it.`,"ok")}
     catch(err){b.disabled=false;status(st,"Not added: "+(err.message||errText(err)),"err")}}});
 $("#yAdd").onclick=()=>{Y.rows.push({done:false,name:"",amt:0,m:new Date().getMonth(),remark:""});renderYearly();const l=$$('[data-yk=name]');l[l.length-1].focus()};
+$("#ySel").onchange=e=>{clearTimeout(yTimer);ySet(+e.target.value);renderYearly();status($("#yStatus"),"")};
+$("#yAddYear").onclick=async()=>{const from=Y.year;yMerge();const ny=Math.max(...yYears())+1;const src=Y.all.filter(r=>r.yr===from);
+  Y.all=Y.all.concat(src.map(r=>({done:false,name:r.name,amt:r.amt,m:r.m,remark:"",yr:ny})));ySet(ny);renderYearly();clearTimeout(yTimer);await saveYearly(true);
+  status($("#yStatus"),src.length?`${ny} added with a copy of your ${from} list (${src.length} item${src.length===1?"":"s"}, all unticked). Remove what you won't pay in ${ny}.`:`${ny} added. Press + Add yearly commitment.`,"ok")};
 $("#ySort").onclick=()=>{Y.rows.sort((a,b)=>a.m-b.m);renderYearly();clearTimeout(yTimer);saveYearly(false)};
 $("#yReset").onclick=e=>{const b=e.currentTarget;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Click again to untick all";setTimeout(()=>{delete b.dataset.armed;b.textContent="New year: untick all"},3000);return}
   delete b.dataset.armed;b.textContent="New year: untick all";Y.rows.forEach(r=>r.done=false);renderYearly();clearTimeout(yTimer);saveYearly(false)};
@@ -2500,16 +2684,16 @@ async function writeMonthList(m,list,prevMax){const n=Math.max(list.length,(prev
   await put("A"+FR+":F"+(FR+n-1),Array.from({length:n},(_,i)=>{const x=list[i];return x?[!!x.paid,x.name,x.cat,x.amt,x.type,x.act==null?"":x.act]:["","","","","",""]}),m)}
 async function compactCurrent(order){const prevMax=Math.max(FR-1,...M.items.map(i=>i.row));const list=order||listOf();
   await writeMonthList(S.month,list,prevMax);list.forEach((x,i)=>x.row=FR+i);M.items=list}
+async function tplList(){return (await get("A4:D300","Commitments").catch(()=>[])).filter(r=>r[0]&&num(r[2])>0).map(r=>({name:r[0],cat:r[1]||"Housing",amt:num(r[2]),type:r[3]||"Fixed cost"}))}
+async function monthLink(m){if(keyOf(m)<keyOf(curLabel()))return false;if(m===S.month&&M.link!=null)return M.link;const v=await get("P9",m).catch(()=>[]);const lk=String(((v[0]||[])[0])||"").trim().toUpperCase();return lk?lk==="LINK":true}
 async function applyToMonth(m,list){const v=await get("A"+FR+":F400",m);const tick={},actM={};v.forEach(r=>{if(r[1]){tick[r[1]]=String(r[0]).toUpperCase()==="TRUE";actM[r[1]]=String(r[5]==null?"":r[5]).trim()===""?null:num(r[5])}});
-  const cc=v.find(r=>r[1]===CCNAME);list=list.filter(x=>x.name!==CCNAME);if(cc)list=[...list,{name:CCNAME,cat:"Credit card",amt:num(cc[3]),type:cc[4]||"Guilt-free"}];
+  const cc=v.find(r=>isCC(r[1])),rf=v.find(r=>r[1]===REFNAME);list=list.filter(x=>!isCC(x.name)&&x.name!==REFNAME);if(cc)list=[...list,{name:CCNAME,cat:CCCAT,amt:num(cc[3]),type:cc[4]||"Guilt-free"}];if(rf)list=[...list,{name:REFNAME,cat:rf[2]||"Other",amt:num(rf[3]),type:rf[4]||"Fixed cost"}];
   const prev=v.reduce((mx,r,i)=>r.some(c=>String(c||"").trim()&&String(c).toUpperCase()!=="FALSE")?FR+i:mx,FR-1);
   await writeMonthList(m,list.map(x=>({...x,paid:!!tick[x.name],act:actM[x.name]==null?null:actM[x.name]})),prev)}
 let syncTimer=null;
 function queueSync(){clearTimeout(syncTimer);syncTimer=setTimeout(syncForward,1200)}
-async function syncForward(){syncTimer=null;if(!S.month)return;const st=$("#clStatus"),list=listOf().filter(x=>x.name!==CCNAME);
-  try{await put("A4:D300",Array.from({length:297},(_,i)=>{const x=list[i];return x?[x.name,x.cat,x.amt,x.type]:["","","",""]}),"Commitments");
-    const later=months().filter(m=>keyOf(m)>keyOf(S.month));for(const m of later)await applyToMonth(m,list);
-    if(SV)SV.md={};status(st,"Saved. Profile & setup"+(later.length?" and "+later.join(", "):"")+" updated to match.","ok")}
+async function syncForward(){syncTimer=null;if(!S.month)return;const st=$("#clStatus"),list=listOf().filter(x=>!isCC(x.name));
+  try{if(SV)SV.md={};status(st,"Saved to "+S.month+" only.","ok")}
   catch(e){status(st,"Saved here, but couldn't update Profile & setup: "+errText(e),"err")}}
 async function moveItem(row,dir){const L=listOf(),x=L.find(i=>i.row===row);if(!x)return;
   const grp=L.filter(i=>i.cat===x.cat),k=grp.indexOf(x),y=grp[k+dir];if(!y)return;
@@ -2547,7 +2731,7 @@ clearBtn("clrFuture","Clear all",async()=>{if(fTimer){clearTimeout(fTimer);fTime
 $("#clrSav").dataset.st="svStatus";
 clearBtn("clrSav","Clear all",async()=>{if(svTimer){clearTimeout(svTimer);svTimer=null}SV.funds=[];await saveSavings(true);renderSavings();status($("#svStatus"),"Cleared all saving funds."+NOTE,"ok")});
 $("#clrYear").dataset.st="yStatus";
-clearBtn("clrYear","Clear all",async()=>{if(yTimer){clearTimeout(yTimer);yTimer=null}Y.rows=[];await saveYearly(true);renderYearly();status($("#yStatus"),"Cleared all yearly commitments."+NOTE,"ok")});
+clearBtn("clrYear","Clear this year",async()=>{if(yTimer){clearTimeout(yTimer);yTimer=null}const y=Y.year;Y.rows=[];await saveYearly(true);renderYearly();status($("#yStatus"),"Cleared the "+y+" list. Other years are kept."+NOTE,"ok")});
 /* refresh everything from the sheet */
 async function refreshAll(){const b=$("#refreshAll");if(b){b.disabled=true;b.textContent="Refreshing…"}
   try{await wchain;if(syncTimer){clearTimeout(syncTimer);await syncForward()}
@@ -2572,22 +2756,30 @@ async function openSetup(required){
   SU.required=required;$("#tabs").hidden=true;["check","card","future","savings","yearly","health"].forEach(v=>$("#v-"+v).hidden=true);$("#v-setup").hidden=false;
   $("#suTitle").textContent=required?"Set up your ledger":"Profile & setup";$("#suClose").hidden=required;
   $("#suSave").textContent=months().length?"Save changes":"Save and start";
-  $("#suNote").textContent=months().length?"Commitments here are the same list as your Checklist. Saving updates "+(S.month||"this month")+" and later months (ticks are kept); earlier months keep their history.":"";
+  $("#suLaterBox").hidden=true;SU.links=null;
+  if(months().length){$("#suSave").textContent="Save changes";$("#suNote").textContent="Checking which months follow Profile & setup…";
+    Promise.all(months().map(async m=>[m,await monthLink(m)])).then(r=>{SU.links=r;const on=r.filter(x=>x[1]).map(x=>x[0]),off=r.filter(x=>!x[1]).map(x=>x[0]);
+      $("#suNote").innerHTML="Saving updates "+(on.length?"<b>"+esc(on.join(", "))+"</b>":"no month")+" (they follow Profile & setup; ticks are kept)."+(off.length?" <b>"+esc(off.join(", "))+"</b> keep"+(off.length===1?"s its":" their")+" own record.":"")+" New months start from this list."})}
   status($("#suStatus"),"Loading your details…");
   const [st,com]=await Promise.all([get("C3:C9","Settings").catch(()=>[]),get("A4:D300","Commitments").catch(()=>[])]);
   const v=i=>((st[i]||[])[0]??"");
   $("#suName").value=v(0)||S.pendingName||"";$("#suMail").value=v(1)||S.owner||"";
   $("#suSal").value=num(v(2))||"";$("#suAllow").value=v(3)!==""?num(v(3)):"";$("#suDay").value=num(v(4))||25;$("#suEf").value=num(v(5))||"";$("#suOT").value=(S.month&&M.ot)?M.ot:"";S.mode=S.mode||"auto";S.prof=S.prof||{mar:"single",kids:0,other:0};$("#suMar").value=S.prof.mar||"single";$("#suKids").value=S.prof.kids||"";$("#suOther").value=S.prof.other||"";SU.dedDirty=S.mode==="manual";$("#suDed").value=SU.dedDirty?(num(v(6))||""):"";
-  SU.rows=(S.month&&M.items.length?listOf().filter(x=>x.name!==CCNAME).map(x=>[x.name,x.cat,x.amt,x.type]):com).filter(r=>r[0]).map(r=>({name:r[0],cat:r[1]||"Housing",amt:num(r[2])||"",type:r[3]||"Fixed cost"}));
+  SU.rows=((com||[]).some(r=>r[0])?com:listOf().filter(x=>!isCC(x.name)&&x.name!==REFNAME).map(x=>[x.name,x.cat,x.amt,x.type])).filter(r=>r[0]).map(r=>({name:r[0],cat:r[1]||"Housing",amt:num(r[2])||"",type:r[3]||"Fixed cost"}));
   if(!SU.rows.length||SU.rows.every(r=>!r.amt))SU.rows=SUGG.map(([n,c,t])=>({name:n,cat:c,amt:"",type:t,sugg:true}));
   status($("#suStatus"),"");renderSU();suAutoFill();clearErr();$("#v-setup").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function renderSU(){
-  $("#suRows").innerHTML=SU.rows.map((r,i)=>`<div class="srow"><input data-su="${i}" data-k="name" value="${esc(r.name)}" placeholder="Commitment" aria-label="Commitment ${i+1}">
+const catRank=c=>{const k=CATS.indexOf(c);return k<0?99:k};
+function sortSU(){SU.rows=SU.rows.map((r,i)=>[r,i]).sort((a,b)=>catRank(a[0].cat)-catRank(b[0].cat)||a[1]-b[1]).map(x=>x[0])}
+function renderSU(){sortSU();let last=null;
+  $("#suRows").innerHTML=SU.rows.map((r,i)=>{const head=r.cat!==last?(last=r.cat,`<div class="sugrp" data-gsum="${esc(r.cat)}" style="--gc:${((CATSTYLE[r.cat]||[])[1]||"#5F6B7A")}1A"><span style="color:${((CATSTYLE[r.cat]||[])[1]||"#334")}">${esc(r.cat)}</span><b class="num">${RM(SU.rows.filter(x=>x.cat===r.cat).reduce((q,x)=>q+num(x.amt),0))}</b></div>`):"";
+    const up=i>0&&SU.rows[i-1].cat===r.cat,dn=i<SU.rows.length-1&&SU.rows[i+1].cat===r.cat;
+    return head+`<div class="srow"><input data-su="${i}" data-k="name" value="${esc(r.name)}" placeholder="Commitment" aria-label="Commitment ${i+1}">
     <select data-su="${i}" data-k="cat" aria-label="Category">${opts(CATS,r.cat)}</select>
     <input data-su="${i}" data-k="amt" type="number" step="0.01" min="0" value="${r.amt}" placeholder="RM" inputmode="decimal" aria-label="Amount ${i+1}" style="text-align:right">
     <select data-su="${i}" data-k="type" aria-label="Type">${opts(CTYPES,r.type)}</select>
-    <button class="pen" data-sudel="${i}" aria-label="Remove row ${i+1}">×</button></div>`).join("");
+    <span class="sumv"><button data-sumv="${i}" data-d="-1" ${up?"":"disabled"} aria-label="Move up">↑</button><button data-sumv="${i}" data-d="1" ${dn?"":"disabled"} aria-label="Move down">↓</button></span>
+    <button class="pen" data-sudel="${i}" aria-label="Remove row ${i+1}">×</button></div>`}).join("");
   suTot();
 }
 function suProf(){return{mar:$("#suMar").value,kids:num($("#suKids").value),other:num($("#suOther").value)}}
@@ -2595,10 +2787,11 @@ function suCalc(){return statCalc(num($("#suSal").value)+num($("#suAllow").value
 function suAutoFill(){if(!SU.dedDirty){const c=suCalc();$("#suDed").value=c.total||""}renderDedNote("su")}
 function suTot(){const t=SU.rows.reduce((s,r)=>s+num(r.amt),0),inc=num($("#suSal").value)+num($("#suAllow").value)+num($("#suOT").value)-num($("#suDed").value);
   $("#suTot").textContent="Total "+RM(t)+(inc?"  ·  Left "+RM(inc-t):"")}
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.su!=null){const r=SU.rows[+t.dataset.su];r[t.dataset.k]=t.value;if(t.dataset.k==="name")r.sugg=false;t.classList.remove("bad");suTot()}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.su!=null){const r=SU.rows[+t.dataset.su];r[t.dataset.k]=t.value;if(t.dataset.k==="amt"){const h=document.querySelector(`[data-gsum="${CSS.escape(r.cat)}"] b`);if(h)h.textContent=RM(SU.rows.filter(x=>x.cat===r.cat).reduce((q,x)=>q+num(x.amt),0))}if(t.dataset.k==="name")r.sugg=false;t.classList.remove("bad");suTot()}
   if(t.id==="suDed"){SU.dedDirty=true;renderDedNote("su")}else if(["suSal","suAllow","suOT","suMar","suKids","suOther"].includes(t.id))suAutoFill();
   if(["suSal","suAllow","suOT","suDed","suMar","suKids","suOther"].includes(t.id))suTot();if(t.id&&t.id.startsWith("su")){t.classList.remove("bad");const er=document.querySelector(`[data-err="${t.id}"]`);if(er)er.textContent=""}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.su!=null)SU.rows[+t.dataset.su][t.dataset.k]=t.value});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.su!=null){SU.rows[+t.dataset.su][t.dataset.k]=t.value;if(t.dataset.k==="cat"){const r=SU.rows[+t.dataset.su];renderSU();const k=SU.rows.indexOf(r),el=document.querySelector(`[data-su="${k}"][data-k=cat]`);if(el){el.focus();el.scrollIntoView({block:"center",behavior:"smooth"})}}}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sumv]");if(!b)return;const i=+b.dataset.sumv,j=i+(+b.dataset.d);if(!SU.rows[j]||SU.rows[j].cat!==SU.rows[i].cat)return;[SU.rows[i],SU.rows[j]]=[SU.rows[j],SU.rows[i]];renderSU();const nb=document.querySelector(`[data-sumv="${j}"][data-d="${b.dataset.d}"]`)||document.querySelector(`[data-sumv="${j}"]`);if(nb&&!nb.disabled)nb.focus()});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sudel]");if(b){SU.rows.splice(+b.dataset.sudel,1);renderSU()}});
 $("#suAdd").onclick=()=>{SU.rows.push({name:"",cat:"Housing",amt:"",type:"Fixed cost"});renderSU();const l=$$('[data-su][data-k=name]');l[l.length-1].focus()};
 $("#suClose").onclick=()=>{$("#v-setup").hidden=true;showTab(S.tab)};
@@ -2628,12 +2821,11 @@ $("#suSave").onclick=async()=>{
     S.inc={basic:num(sal),allow:num(allow),ded:usual};
     const good=rows;
     await put("A4:D300",Array.from({length:297},(_,i)=>{const r=good[i];return r?[r.name,r.cat,num(r.amt),r.type]:["","","",""]}),"Commitments");
-    if(months().length&&S.month){status($("#suStatus"),"Updating "+S.month+" and later months…");const list=good.map(r=>({name:r.name,cat:r.cat,amt:num(r.amt),type:r.type}));
-      const tick={};M.items.forEach(x=>tick[x.name]=x.paid);const ccI=M.items.find(i=>i.name===CCNAME);await writeMonthList(S.month,[...list.filter(x=>x.name!==CCNAME).map(x=>({...x,paid:!!tick[x.name]})),...(ccI?[ccI]:[])],Math.max(FR-1,...M.items.map(i=>i.row)));
-      for(const m of months().filter(m=>keyOf(m)>keyOf(S.month)))await applyToMonth(m,list);SV.md={}}
+    SU.done=[];if(months().length){const list=good.map(r=>({name:r.name,cat:r.cat,amt:num(r.amt),type:r.type}));
+      for(const m of months()){if(await monthLink(m)){status($("#suStatus"),"Updating "+m+"…");await applyToMonth(m,list);SU.done.push(m)}}SV.md={}}
     if(!months().length){const nm=MN[new Date().getMonth()]+" "+new Date().getFullYear();status($("#suStatus"),"Creating "+nm+"…");await createMonth(nm,good.map(r=>[r.name,r.cat,num(r.amt),r.type]));S.month=nm;renderMonths()}
     if(S.month)await put("P4",[[num($("#suOT").value)||""]]);
-    status($("#suStatus"),"Saved.","ok");$("#v-setup").hidden=true;$("#tabs").hidden=false;showTab("check");await loadMonth();
+    status($("#suStatus"),"Saved.","ok");if(S.month)setTimeout(()=>status($("#clStatus"),"Profile & setup saved"+(SU.done&&SU.done.length?". Updated "+SU.done.join(", "):"")+".","ok"),400);$("#v-setup").hidden=true;$("#tabs").hidden=false;showTab("check");await loadMonth();
   }catch(e){status($("#suStatus"),"Not saved: "+(e.code?errText(e):e.message),"err")}
   b.disabled=false};
 /* payslip reading */
@@ -2676,9 +2868,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-06.5 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.4 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-06.5";
+window.MW_BUILD="2026-12-07.4";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
