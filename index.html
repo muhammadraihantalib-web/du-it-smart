@@ -1419,7 +1419,7 @@ async function createMonth(name,seed){
     await put("A"+FR+":E"+(FR+com.length-1),com.map(r=>[false,r[0],r[1]||"",num(r[2]),r[3]||"Fixed cost"]),name);
   }
   await put("A2",[["'"+name]],name);
-  {const L=await tplList();if(L.length&&srcName)await applyToMonth(name,L);await put("P9",[["LINK"]],name)}
+  {const L=await tplList();if(L.length&&srcName)await applyToMonth(name,L)}
   const list=await summaryList();if(!list.includes(name)){list.push(name);list.sort((a,b)=>keyOf(a)-keyOf(b));await summarySet(list)}
   await refreshMeta();
 }
@@ -1457,7 +1457,7 @@ async function loadMonth(){
      if(Array.isArray(j))M.ccOff=j;
      else{M.ccOff=legacyOff?[...new Set([...(cdv||[]).map(r=>r&&r[0]).filter(Boolean),...[]])]:defOff;M.ccNew=true}
      M.ccLegacy=legacyOff}
-    {const lk=String(((mi[5]||[])[0])||"").trim().toUpperCase(),past=keyOf(S.month)<keyOf(curLabel());M.past=past;M.link=!past&&(lk?lk==="LINK":true);if(!lk||(past&&lk==="LINK"))put("P9",[[M.link?"LINK":"OWN"]]).catch(()=>{})}
+    M.past=keyOf(S.month)<keyOf(curLabel());M.link=false;
     M.ot=num((mi[0]||[])[0]);M.dedm=String(((mi[1]||[])[0])||"").trim()===""?"":num((mi[1]||[])[0]);
     M.items=[];M.spend=[];
     v.forEach((r,i)=>{const row=FR+i;
@@ -1512,10 +1512,10 @@ function renderChecklist(){
   const order=[...CATS,...Object.keys(g).filter(c=>!CATS.includes(c))].filter(c=>g[c]);
   const HDR=`<div class="item hd"><span></span><span class="nm">Commitment</span><span class="nums"><span>Budget</span><span>Actual</span></span><span></span><span></span></div>`;
   const LK=!!M.link;
-  $("#clist").innerHTML=M.past?`<div class="linkbar"><span style="font-size:20px">🗓️</span><div><b>${esc(S.month||"")} is a past month</b><span>Its record is kept as it was. Profile & setup changes don't touch it. You can still edit it here.</span></div></div>`:`<div class="linkbar${LK?" on":""}"><label class="sw"><input type="checkbox" id="clLink" ${LK?"checked":""}><i></i></label><div><b>${LK?"Follows Profile & setup":"Own amounts for "+esc(S.month||"this month")}</b><span>${LK?"To change an amount, edit Profile & setup. Past months are not touched.":"Changes here stay in "+esc(S.month||"this month")+" only. Switch on to copy Profile & setup again."}</span></div>${LK?'<button id="clGoSetup">Profile & setup</button>':""}</div>`+(order.length?HDR:"")+order.map(c=>{const L=g[c],t=L.reduce((s,x)=>s+eff(x),0),p=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0);
+  $("#clist").innerHTML=""+(order.length?HDR:"")+order.map(c=>{const L=g[c],t=L.reduce((s,x)=>s+eff(x),0),p=L.filter(x=>x.paid).reduce((s,x)=>s+eff(x),0);
     return `<div class="grp"><h3>${icon(cs(c))}<span class="t">${esc(c)}</span><span class="num" data-gcat="${esc(c)}">${RM(p)} / ${RM(t)}</span></h3>`+
     L.map(x=>EDIT.row===x.row?editorHTML(x):`<div class="item${x.paid?" paid":""}${M.cardOff&&isCC(x.name)?" off":""}" ${M.cardOff&&isCC(x.name)?'style="opacity:.45" title="Not counted this month"':""}><input type="checkbox" class="tick" data-tick="${x.row}" ${x.paid?"checked":""} ${M.cardOff&&isCC(x.name)?"disabled":""} aria-label="Paid: ${esc(x.name)}"><span class="nm" data-toggle="${x.row}">${esc(x.name)} <small>· ${esc(x.type)}${M.cardOff&&isCC(x.name)?" · not counted":""}</small></span><span class="nums"><span class="amt">${x.amt.toFixed(2)}</span>${isCC(x.name)||x.name===REFNAME?`<span class="amt" style="opacity:.6">auto</span>`:`<input type="number" class="act${x.act!=null&&x.act>x.amt+0.004?" over":x.act!=null&&x.act<x.amt-0.004?" under":""}" step="0.01" min="0" inputmode="decimal" data-act="${x.row}" value="${x.act==null?"":x.act}" placeholder="actual" aria-label="Actual amount for ${esc(x.name)}" title="${x.act==null?"Type the real bill when you know it":"Budget "+x.amt.toFixed(2)+", real "+x.act.toFixed(2)}">`}</span>${LK?`<span class="mv"></span><span title="Edit in Profile & setup" style="opacity:.35;text-align:center">🔒</span>`:`<span class="mv"><button class="pen" data-mv="${x.row}:-1" aria-label="Move ${esc(x.name)} up" title="Move up">▲</button><button class="pen" data-mv="${x.row}:1" aria-label="Move ${esc(x.name)} down" title="Move down">▼</button></span><button class="pen" data-edit="${x.row}" aria-label="Edit ${esc(x.name)}" title="Edit">✎</button>`}</div>`).join("")+"</div>"}).join("")||`<div class="sub">No commitments on this month yet.</div>`;
-  $("#clist").insertAdjacentHTML("beforeend",EDIT.row==="new"?editorHTML({row:"new",name:"",cat:"Housing",amt:0,type:"Fixed cost"}):(LK?"":`<div class="row" style="margin-top:12px"><button data-edit="new">+ Add commitment</button><span class="note">Changes apply to ${esc(S.month||"")} only.</span></div>`));
+  $("#clist").insertAdjacentHTML("beforeend",EDIT.row==="new"?editorHTML({row:"new",name:"",cat:"Housing",amt:0,type:"Fixed cost"}):`<div class="row" style="margin-top:12px"><button data-edit="new">+ Add commitment</button><span class="note">Changes here apply to ${esc(S.month||"")} only. New months start from Profile & setup.</span></div>`);
 }
 function renderCats(){
   const t={};liveItems().forEach(x=>t[x.cat]=(t[x.cat]||0)+eff(x));const c=calc();if(c.persOut>0)t["Personal spending"]=c.persOut;
@@ -2709,7 +2709,7 @@ async function writeMonthList(m,list,prevMax){const n=Math.max(list.length,(prev
 async function compactCurrent(order){const prevMax=Math.max(FR-1,...M.items.map(i=>i.row));const list=order||listOf();
   await writeMonthList(S.month,list,prevMax);list.forEach((x,i)=>x.row=FR+i);M.items=list}
 async function tplList(){return (await get("A4:D300","Commitments").catch(()=>[])).filter(r=>r[0]&&num(r[2])>0).map(r=>({name:r[0],cat:r[1]||"Housing",amt:num(r[2]),type:r[3]||"Fixed cost"}))}
-async function monthLink(m){if(keyOf(m)<keyOf(curLabel()))return false;if(m===S.month&&M.link!=null)return M.link;const v=await get("P9",m).catch(()=>[]);const lk=String(((v[0]||[])[0])||"").trim().toUpperCase();return lk?lk==="LINK":true}
+async function monthLink(m){return false;if(m===S.month&&M.link!=null)return M.link;const v=await get("P9",m).catch(()=>[]);const lk=String(((v[0]||[])[0])||"").trim().toUpperCase();return lk?lk==="LINK":true}
 async function applyToMonth(m,list){const v=await get("A"+FR+":F400",m);const tick={},actM={};v.forEach(r=>{if(r[1]){tick[r[1]]=String(r[0]).toUpperCase()==="TRUE";actM[r[1]]=String(r[5]==null?"":r[5]).trim()===""?null:num(r[5])}});
   const cc=v.find(r=>isCC(r[1])),rf=v.find(r=>r[1]===REFNAME);list=list.filter(x=>!isCC(x.name)&&x.name!==REFNAME);if(cc)list=[...list,{name:CCNAME,cat:CCCAT,amt:num(cc[3]),type:cc[4]||"Guilt-free"}];if(rf)list=[...list,{name:REFNAME,cat:rf[2]||"Other",amt:num(rf[3]),type:rf[4]||"Fixed cost"}];
   const prev=v.reduce((mx,r,i)=>r.some(c=>String(c||"").trim()&&String(c).toUpperCase()!=="FALSE")?FR+i:mx,FR-1);
@@ -2781,9 +2781,8 @@ async function openSetup(required){
   $("#suTitle").textContent=required?"Set up your ledger":"Profile & setup";$("#suClose").hidden=required;
   $("#suSave").textContent=months().length?"Save changes":"Save and start";
   $("#suLaterBox").hidden=true;SU.links=null;
-  if(months().length){$("#suSave").textContent="Save changes";$("#suNote").textContent="Checking which months follow Profile & setup…";
-    Promise.all(months().map(async m=>[m,await monthLink(m)])).then(r=>{SU.links=r;const on=r.filter(x=>x[1]).map(x=>x[0]),off=r.filter(x=>!x[1]).map(x=>x[0]);
-      $("#suNote").innerHTML="Saving updates "+(on.length?"<b>"+esc(on.join(", "))+"</b>":"no month")+" (they follow Profile & setup; ticks are kept)."+(off.length?" <b>"+esc(off.join(", "))+"</b> keep"+(off.length===1?"s its":" their")+" own record.":"")+" New months start from this list."})}
+  if(months().length){$("#suSave").textContent="Save for new months";
+    $("#suNote").innerHTML="This list is used when you <b>start a new month</b>. Months you already have (<b>"+esc(months().join(", "))+"</b>) are not changed. To change one of them, edit it in its Checklist."}
   status($("#suStatus"),"Loading your details…");
   const [st,com]=await Promise.all([get("C3:C9","Settings").catch(()=>[]),get("A4:D300","Commitments").catch(()=>[])]);
   const v=i=>((st[i]||[])[0]??"");
@@ -2849,7 +2848,7 @@ $("#suSave").onclick=async()=>{
       for(const m of months()){if(await monthLink(m)){status($("#suStatus"),"Updating "+m+"…");await applyToMonth(m,list);SU.done.push(m)}}SV.md={}}
     if(!months().length){const nm=MN[new Date().getMonth()]+" "+new Date().getFullYear();status($("#suStatus"),"Creating "+nm+"…");await createMonth(nm,good.map(r=>[r.name,r.cat,num(r.amt),r.type]));S.month=nm;renderMonths()}
     if(S.month)await put("P4",[[num($("#suOT").value)||""]]);
-    status($("#suStatus"),"Saved.","ok");if(S.month)setTimeout(()=>status($("#clStatus"),"Profile & setup saved"+(SU.done&&SU.done.length?". Updated "+SU.done.join(", "):"")+".","ok"),400);$("#v-setup").hidden=true;$("#tabs").hidden=false;showTab("check");await loadMonth();
+    status($("#suStatus"),"Saved.","ok");if(S.month)setTimeout(()=>status($("#clStatus"),"Profile & setup saved. Your next new month will start from it. Existing months were not changed.","ok"),400);$("#v-setup").hidden=true;$("#tabs").hidden=false;showTab("check");await loadMonth();
   }catch(e){status($("#suStatus"),"Not saved: "+(e.code?errText(e):e.message),"err")}
   b.disabled=false};
 /* payslip reading */
@@ -2892,9 +2891,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.5 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.6 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-07.5";
+window.MW_BUILD="2026-12-07.6";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
