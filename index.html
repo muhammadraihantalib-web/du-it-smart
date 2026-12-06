@@ -103,6 +103,7 @@ details summary{cursor:pointer;font-weight:600;font-size:14px}
 .ic svg{width:19px;height:19px}
 /* tally */
 .mcal{display:grid;gap:10px}
+.mdel{padding:5px 11px;font-size:12.5px;border-radius:999px;border:1px solid #E7B4AE;color:#B3261E;background:#fff;margin-left:6px}.mdel.armed{background:#B3261E;color:#fff;border-color:#B3261E}
 .mhead{display:flex;align-items:center;gap:8px}.mhead .mname{font-size:30px;font-weight:800}
 .calnav{width:36px;height:36px;padding:0;border-radius:50%;font-size:20px;line-height:1;display:inline-grid;place-items:center;min-width:0}
 #calYear{font-size:17px;min-width:48px;text-align:center}
@@ -531,6 +532,14 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
         var at=(d.insertSheetIndex===undefined||d.insertSheetIndex===null)?SAVED.sheets.length:Math.max(0,Math.min(SAVED.sheets.length,d.insertSheetIndex));
         SAVED.sheets.splice(at,0,copy);
         replies.push({duplicateSheet:{properties:{sheetId:copy.id,title:copy.title}}});
+      }else if(req.deleteSheet){
+        var ds=byId(req.deleteSheet.sheetId);if(!ds)throw err("not_found","That tab is gone.");
+        var di=SAVED.sheets.indexOf(ds);SAVED.sheets.splice(di,1);
+        replies.push({deleteSheet:{sheet:JSON.parse(JSON.stringify(ds)),index:di}});
+      }else if(req.restoreSheet){
+        var rs=req.restoreSheet.sheet;if(!rs||find(rs.title))throw err("exists","A tab with that name already exists.");
+        SAVED.sheets.splice(Math.max(0,Math.min(SAVED.sheets.length,req.restoreSheet.index||0)),0,JSON.parse(JSON.stringify(rs)));
+        replies.push({});
       }else if(req.updateSheetProperties){
         var u=req.updateSheetProperties,up=u.properties||{},sh2=byId(up.sheetId),f=String(u.fields||"");
         if(sh2){if(/title/.test(f)&&up.title)sh2.title=up.title;if(/hidden/.test(f))sh2.hidden=!!up.hidden}
@@ -830,7 +839,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
     <div id="sheetBox" hidden style="display:grid;gap:12px">
       <div class="row"><span class="ok-dot"></span><span class="sub">Your ledger ·</span><b id="sheetTitle"></b><span class="sub" id="whoMail"></span><span class="spacer"></span><a class="btn" id="openSheet" target="_blank" rel="noopener">Open sheet ↗</a><button id="profileBtn">Profile &amp; setup</button><button id="xlsBtn" hidden>Download Excel</button><button id="forgetBtn" hidden>Sign out</button></div>
       <div class="mcal">
-        <div class="mhead"><span class="mname" id="mName">–</span><span class="spacer"></span>
+        <div class="mhead"><span class="mname" id="mName">–</span><button class="mdel" id="calDel" hidden>Delete</button><span class="spacer"></span>
           <button class="calnav" id="calPrev" aria-label="Previous year">‹</button><b class="num" id="calYear"></b><button class="calnav" id="calNext" aria-label="Next year">›</button></div>
         <div class="mgrid" id="calGrid" role="grid" aria-label="Months"></div>
         <div id="calAsk"></div>
@@ -1356,7 +1365,7 @@ function renderCal(){const ms=months(),y=S.calY||(S.month?+S.month.split(" ")[1]
   $("#calYear").textContent=y;
   $("#calGrid").innerHTML=MN.map((m,k)=>{const n=m+" "+y,has=ms.includes(n);return `<button data-cal="${n}" class="${has?"has":""}${n===S.month?" cur":""}${n===now?" today":""}" aria-label="${n}${has?"":" (not started)"}">${m}<small>${has?(n===S.month?"open":"✓"):"+"}</small></button>`}).join("")}
 function renderMonths(){
-  const ms=months();$("#mName").textContent=S.month||"No month yet";if(S.month&&!S.calKeep)S.calY=+S.month.split(" ")[1];S.calKeep=false;renderCal();
+  const ms=months();$("#mName").textContent=S.month||"No month yet";{const d=$("#calDel");if(d){d.hidden=!S.month;d.classList.remove("armed");d.textContent="Delete"}}if(S.month&&!S.calKeep)S.calY=+S.month.split(" ")[1];S.calKeep=false;renderCal();
   $("#monthPick").value=S.month?isoOf(S.month):new Date().toISOString().slice(0,7);
   $("#monthChips").innerHTML=ms.map(m=>`<button class="chip" data-m="${esc(m)}" aria-pressed="${m===S.month}">${esc(m)}</button>`).join("");
   $("#nextMonthBtn").hidden=!ms.length;$("#renameBtn").hidden=!S.month;
@@ -1373,6 +1382,21 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-cal]
     try{await createMonth(n);S.month=n;renderMonths();await loadMonth();ask.innerHTML="";status(st,n+" started from Profile & setup. Other months are not touched.","ok")}catch(err){status(st,err.code?errText(err):err.message,"err");b.disabled=false;b.textContent="Start "+n}return}
   const n=b.dataset.cal;if(months().includes(n)){ask.innerHTML="";if(n!==S.month){S.month=n;renderMonths();loadMonth()}return}
   ask.innerHTML=`<div class="calask"><span>Start <b>${esc(n)}</b> using your current Profile & setup?</span><span class="spacer"></span><button class="primary" id="calGo" data-n="${esc(n)}">Start ${esc(n)}</button><button id="calNo">Cancel</button></div>`});
+document.addEventListener("click",async e=>{const b=e.target.closest("#calDel,#calUndo");if(!b)return;const st=$("#monthStatus");
+  if(b.id==="calUndo"){const u=S.undoMonth;if(!u)return;b.disabled=true;
+    try{await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{restoreSheet:{sheet:u.sheet,index:u.index}}]});const L=await summaryList();if(!L.includes(u.name)){L.push(u.name);L.sort((a,c)=>keyOf(a)-keyOf(c));await summarySet(L)}
+      await refreshMeta();S.undoMonth=null;S.month=u.name;renderMonths();await loadMonth();status(st,u.name+" is back.","ok")}catch(err){status(st,"Couldn't undo: "+(err.message||errText(err)),"err");b.disabled=false}return}
+  const n=S.month;if(!n)return;const ms=months();
+  if(ms.length<=1){status(st,"This is your only month, so it can't be deleted. Start another month first.","err");return}
+  if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="Tap again to delete "+n;setTimeout(()=>{if(b.isConnected&&b.classList.contains("armed")){b.classList.remove("armed");b.textContent="Delete"}},4000);return}
+  b.disabled=true;b.textContent="Deleting…";
+  try{const sh=S.sheets.find(p=>p.title===n);const rep=await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{deleteSheet:{sheetId:sh.sheetId}}]});
+    const got=rep&&rep.replies&&rep.replies[0]&&rep.replies[0].deleteSheet;S.undoMonth=got?{name:n,sheet:got.sheet,index:got.index}:null;
+    await summarySet((await summaryList()).filter(x=>x!==n));await refreshMeta();
+    const left=months(),prev=left.filter(m=>keyOf(m)<keyOf(n)).pop(),next=left.find(m=>keyOf(m)>keyOf(n));S.month=prev||next||left[0]||null;
+    renderMonths();await loadMonth();
+    st.innerHTML=`${esc(n)} deleted. Other months are not touched. ${S.undoMonth?'<button class="btn" id="calUndo" style="padding:3px 12px;font-size:12.5px">Undo</button>':""}`;st.className="status ok"}
+  catch(err){status(st,"Not deleted: "+(err.message||errText(err)),"err")}b.disabled=false});
 async function summaryList(){const v=await get("A4:A64","Summary").catch(()=>[]);return v.map(r=>r[0]).filter(Boolean)}
 async function summarySet(list){await put("A4:A64",Array.from({length:61},(_,i)=>[list[i]?"'"+list[i]:""]),"Summary")}
 async function createMonth(name,seed){
@@ -2868,9 +2892,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.4 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.5 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-07.4";
+window.MW_BUILD="2026-12-07.5";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
