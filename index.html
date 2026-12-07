@@ -294,6 +294,7 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
 .sd{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);min-width:30px;text-align:center;line-height:1.1}
 .sd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
 .sd.ok i{background:var(--good);border-color:var(--good)}
+.ckbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.ckwarn{color:var(--crit);font-weight:600;margin-top:6px}
 .sd.part i{background:linear-gradient(90deg,var(--good) 50%,var(--warn) 50%);border-color:var(--warn)}
 .sd.due i{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
 .sd b{font-weight:600;color:var(--ink)}
@@ -1074,7 +1075,7 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
 
     <section class="upsec" id="s3" hidden>
       <h2>Check and save</h2>
-      <div class="sub">The AI has guessed each line. You decide. Payments and refunds start as Ignore.</div>
+      <div class="sub">The AI has guessed each line. You decide. Payments to the card start as Ignore. Cashback and refunds lower your spending.</div>
       <div class="row"><button id="useGuess">Use the AI's guesses</button></div>
       <div class="totals" id="totals"></div>
       <div class="tablewrap"><table><thead><tr><th>Date</th><th>Merchant</th><th class="r">RM</th><th>AI guess</th><th>Your call</th></tr></thead><tbody id="rows"></tbody></table></div>
@@ -1622,6 +1623,10 @@ async function saveCards(){await put("A1:F3",[["Your cards","","","","",""],["On
   await put("A4:F60",Array.from({length:57},(_,i)=>{const n=CD.names[i];if(!n)return["","","","","",""];const m=cMeta(n);return[n,(CD.off||[]).includes(n)?"Not counted":"Counted",m.bank,m.tier,m.last4?"'"+m.last4:"",m.img||""]}),CTAB)}
 function cardNames(){const set=[...CD.names];M.spend.forEach(x=>{const k=x.src||"Other";if(!set.includes(k))set.push(k)});return set}
 function cardTot(n){const L=M.spend.filter(x=>(x.src||"Other")===n),t={Personal:0,Claim:0,"In my list":0,Ignore:0};L.forEach(x=>{t[TYPES.includes(x.type)?x.type:"Ignore"]+=x.amt});return{L,t,all:t.Personal+t.Claim+t["In my list"]}}
+function ckHTML(L){if(!L.length)return"";const r2=v=>Math.round(v*100)/100,dr=r2(L.filter(x=>x.amt>0).reduce((s,x)=>s+x.amt,0)),cr=r2(-L.filter(x=>x.amt<0).reduce((s,x)=>s+x.amt,0)),bad=L.filter(x=>x.amt>0&&x.type==="Ignore"),bs=r2(bad.reduce((s,x)=>s+x.amt,0));
+  return `<div class="ckbox"><div class="kv"><span>Statement check · Debit</span><b>${RM(dr)}</b></div><div class="kv"><span>Statement check · Credit</span><b>${RM(cr)}</b></div>
+   <div class="note">These two should equal the Debit and Credit totals printed on your statement. The statement balance is different because it adds last month's balance.</div>
+   ${bad.length?`<div class="note ckwarn">⚠ ${bad.length} charge${bad.length>1?"s are":" is"} set to Ignore (${RM(bs)}): ${bad.map(x=>esc(x.desc)).slice(0,3).join(", ")}. A charge is money you owe on this card. Set it to Personal, or In my list if it is already one of your commitments.</div>`:""}</div>`}
 function cardBlock(n,i){const{L,t,all}=cardTot(n),col=cardColor(n,i);
   const segs=Object.entries(t).filter(([k,v])=>v>0&&k!=="Ignore").map(([k,v])=>({k,v,c:TCOL[k]}));
   const rows=L.map(x=>EDIT.sp===x.row?spEditorHTML(x):`<tr><td class="num">${esc(x.date)}</td><td>${esc(x.desc)}</td><td class="r num">${x.amt.toFixed(2)}</td>
@@ -1638,7 +1643,8 @@ function cardBlock(n,i){const{L,t,all}=cardTot(n),col=cardColor(n,i);
      <div class="row"><button data-cadd="${esc(n)}">+ Add line</button><button data-cup="${esc(n)}" class="${S.upCard===n?"primary":""}">${S.upCard===n?"Uploading to "+esc(n)+"…":"⬆ Upload statement (PDF or photo)"}</button></div>
      <div class="pfoot"><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(t.Personal)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(t.Claim)}</b></div>
        ${t["In my list"]?`<div class="kv"><span><i class="lg" style="background:${TCOL["In my list"]}"></i>In my list</span><b>${RM(t["In my list"])}</b></div>`:""}<div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Ignore</span><b>${RM(t.Ignore)}</b></div>
-       <div class="kv big"><span>Total spending (${L.filter(x=>x.type!=="Ignore").length} line${L.filter(x=>x.type!=="Ignore").length===1?"":"s"})</span><b>${RM(all)}</b></div>${t.Ignore?`<div class="note">Ignored lines (card payments, refunds) aren't counted.</div>`:""}</div></div>
+       <div class="kv big"><span>Total spending (${L.filter(x=>x.type!=="Ignore").length} line${L.filter(x=>x.type!=="Ignore").length===1?"":"s"})</span><b>${RM(all)}</b></div>${t.Ignore?`<div class="note">Ignored lines (payments to the card) aren't counted. Cashback and refunds lower Personal.</div>`:""}
+       ${ckHTML(L)}</div></div>
      <div class="pchart">${donutSVG(segs,RM0(all),n)}<div class="legend">${segs.map(s=>`<div><i style="background:${s.c}"></i><span>${esc(s.k)}</span><span class="num">${(s.v/all*100).toFixed(0)}%</span></div>`).join("")}</div></div></div></section>`}
 function cardBars(){const ns=cardNames().filter(n=>cardTot(n).L.length),mx=Math.max(1,...ns.map(n=>{const t=cardTot(n).t;return Math.max(t.Personal,t.Claim)}));
   if(!ns.length)return `<div class="sub">Upload a statement to see personal and claim per card.</div>`;
@@ -2171,8 +2177,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("#aiKeySave,#aiKe
 const PASTE_ASK=`Read this credit card statement and list every transaction (purchases, payments, refunds, fees).
 Reply with one line per transaction in exactly this format, no other text:
 DD/MM/YYYY | MERCHANT | AMOUNT | TYPE
-- AMOUNT in RM with 2 decimals; add CR after payments, refunds and credits.
-- TYPE is Personal, Claim (fuel, toll, parking, hotel, flights, work phone, outstation meals) or Ignore (card payments, refunds).
+- AMOUNT in RM with 2 decimals; add CR after payments, refunds and cashback.
+- TYPE is Personal, Claim (fuel, toll, parking, hotel, flights, work phone, outstation meals) or Ignore (only payments you made to this card).
+- A charge is never Ignore, even if its name says repayment (e.g. SPAYLATER REPAYMENT). Cashback and refunds are Personal with CR.
 - Skip previous balance, minimum payment, totals and reward points.`;
 const MON3=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 function pDate(t){t=String(t||"").trim();let m,y=+(S.month||"").split(" ")[1]||new Date().getFullYear();
@@ -2183,7 +2190,10 @@ function pDate(t){t=String(t||"").trim();let m,y=+(S.month||"").split(" ")[1]||n
 const DATE_RX=/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?|\d{1,2}[\s\-][A-Za-z]{3}[a-z]*(?:[\s\-]\d{2,4})?)\b/;
 const AMT_RX=/(-)?\s*(?:RM|MYR)?\s*(-)?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s*(CR|DR|-)?$/i;
 function pAmt(t){const m=String(t||"").trim().match(AMT_RX);if(!m||(!m[4]&&!/RM|MYR/i.test(t)&&!/^\s*-?\d+\s*$/.test(t)))return null;let v=+(m[3].replace(/,/g,"")+(m[4]||""));if(m[1]||m[2]||/^(CR|-)$/i.test(m[5]||""))v=-v;return Math.round(v*100)/100}
-function pType(t){t=String(t||"").toLowerCase();return /claim/.test(t)?"Claim":/ignore|payment|refund|credit/.test(t)?"Ignore":/personal/.test(t)?"Personal":/covered|in my list/.test(t)?"In my list":""}
+function pType(t){t=String(t||"").toLowerCase();return /claim/.test(t)?"Claim":/ignore|payment/.test(t)?"Ignore":/personal/.test(t)?"Personal":/covered|in my list/.test(t)?"In my list":""}
+const REFUND_RX=/cash ?back|refund|reversal|rebate|pemulangan|reward credit/i;
+/* A charge (positive) is money owed, never Ignore. A credit is Ignore only when it is a payment to the card; cashback and refunds lower spending. */
+function autoType(desc,amt){const c=CLAIM_RX.test(desc||"");if(amt<0)return REFUND_RX.test(desc||"")?(c?"Claim":"Personal"):"Ignore";return c?"Claim":"Personal"}
 const CLAIM_RX=/shell|petronas|petron|caltex|bhp|setel|esso|plus\b|toll|touch ?n ?go|tng|parking|park|hotel|airasia|malaysia airlines|firefly|batik|celcom|grab ?car|lebuhraya/i;
 function parsePaste(raw){const out=[];raw=String(raw||"").replace(/\r/g,"");
   const js=raw.indexOf("["),je=raw.lastIndexOf("]");
@@ -2210,8 +2220,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("#pasteAsk,
   const st=$("#pasteSt"),rows=parsePaste($("#pasteIn").value);
   if(!rows.length){status(st,"No lines found. Each line needs a merchant and an amount like 120.50.","err");return}
   if(S.review.length&&!confirm("Replace the "+S.review.length+" lines waiting below with this list?"))return;
-  S.review=rows.map((r,i)=>{const pay=r.amount<0||/payment|thank you|bayaran|terima kasih|refund|reversal/i.test(r.desc);const g=r.t||(pay?"Ignore":CLAIM_RX.test(r.desc)?"Claim":"Personal");
-    return{i,date:r.date,desc:r.desc.slice(0,120),amount:r.amount,cat:"",guess:g,why:r.t?"from your paste":"",type:pay?"Ignore":""}});
+  S.review=rows.map((r,i)=>{const auto=autoType(r.desc,r.amount),fix=r.t==="Ignore"&&auto!=="Ignore";const g=r.t&&!fix?r.t:auto;
+    return{i,date:r.date,desc:r.desc.slice(0,120),amount:r.amount,cat:"",guess:g,why:fix?(r.amount>0?"charged to the card, so counted":"cashback or refund, lowers spending"):r.t?"from your paste":"",type:auto==="Ignore"&&g==="Ignore"?"Ignore":""}});
   renderReview();status(st,`${rows.length} line${rows.length===1?"":"s"} read. Check them below.`,"ok");$("#s3").scrollIntoView({behavior:"smooth",block:"start"})});
 /* ---------- upload ---------- */
 function setFiles(list){for(const f of list)S.files.push(f);$("#fileList").innerHTML=S.files.map((f,i)=>`<span>${esc(f.name||"photo")} <button data-rm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");updateReadBtn()}
@@ -2240,16 +2250,20 @@ function prompt(src,text){const names=M.items.map(i=>i.name).join(", ");
 Reply with only a JSON array. Each item:
 {"date":"YYYY-MM-DD","desc":"merchant as printed","amount":number,"kind":"purchase|payment|refund|fee|interest|cash","guess":"personal|claim|covered|ignore","cat":"Fuel|Toll & Parking|Travel & Hotel|Meals|Phone & Internet|Groceries|Shopping|Subscriptions|Bills|Health|Family|Other","why":"max 6 words"}
 Rules:
-- amount is positive for money spent, negative for payments, refunds and credits (often marked CR).
+- amount is positive for every charge (DR or no sign), negative for every credit (marked CR): payments to this card, refunds, cashback.
 - A receipt is one transaction: use its total.
 - Skip previous balance, minimum payment, totals, credit limit and reward points lines.
 - Dates without a year: assume ${S.month.split(" ")[1]}.
 - "claim" = a work expense they claim back from their employer. Claimable: ${hints||"fuel, toll, parking, work phone bill, hotel, outstation meals"}.
 - "covered" = already one of their monthly commitments: ${names||"none"}.
-- "ignore" = card payments, refunds and credits.
+- "ignore" = only payments made to this card (e.g. PAYMENT - THANK YOU, PYMT, RPP PAYMENT, VIA SA/CA). A charge is never ignore, even when its name says repayment or payment (e.g. SPAYLATER REPAYMENT, LATE PAYMENT CHARGE, INSTALMENT).
+- Cashback and refunds: negative amount, kind "refund", guess "personal" (or "claim" if the original was a claim).
 - Otherwise "personal".
 ${text?"\nStatement text:\n"+text:"\nThe document is in the attached image(s)."}`}
 const GUESS={personal:"Personal",claim:"Claim",covered:"In my list",ignore:"Ignore"};
+function aiType(r){const a=Math.round(+r.amount*100)/100,auto=r.kind==="refund"&&a<0?(CLAIM_RX.test(r.desc||"")?"Claim":"Personal"):autoType(String(r.desc),a);
+  const fix=r.guess==="ignore"&&auto!=="Ignore",g=fix?auto:(GUESS[r.guess]||auto);
+  return{guess:g,why:fix?(a>0?"charged to the card, so counted":"cashback or refund, lowers spending"):(r.why||""),type:auto==="Ignore"&&g==="Ignore"?"Ignore":""}}
 $("#readBtn").onclick=async()=>{
   const st=t=>status($("#readStatus"),t);S.busy=true;updateReadBtn();$("#stopBtn").hidden=false;const src=$("#srcIn").value.trim();ls.set("md.src",src);const found=[];
   try{hints=((await get("C13","Settings").catch(()=>[[""]]))[0]||[""])[0]||"";
@@ -2264,7 +2278,7 @@ $("#readBtn").onclick=async()=>{
       const opt={signal:ctl.signal,cache:false,note:st};if(jobs[j].imgs)opt.images=jobs[j].imgs;
       const res=await S.sample.json(prompt(src,jobs[j].text||""),opt);if(Array.isArray(res))for(const r of res)if(r&&r.desc!=null&&isFinite(+r.amount))found.push(r)}
     S.review=found.map((r,i)=>({i,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:"",desc:String(r.desc).slice(0,120),amount:Math.round(+r.amount*100)/100,cat:r.cat||"",
-      guess:GUESS[r.guess]||((+r.amount)<0?"Ignore":"Personal"),why:r.why||"",type:(r.kind==="payment"||(+r.amount<0&&r.kind!=="refund"))?"Ignore":""}));
+      ...aiType(r)}));
     S.files=[];setFiles([]);st(found.length?`${found.length} lines found. Check them below.`:aiName()+" found no transactions in that file.");
     renderReview();if(found.length)$("#s3").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(e){st(({cancelled:"Stopped.",not_granted:"Gemini access was not allowed for this page.",rate_limited:"Too many requests. Wait a minute and try again.",
@@ -3015,9 +3029,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.9 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.10 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-07.9";
+window.MW_BUILD="2026-12-07.10";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
