@@ -359,9 +359,11 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
  #s3 tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 4px;border-bottom:1px solid #E3E9F0}
  #s3 td{padding:0!important;border:0!important;text-align:left}
  #s3 td:nth-child(1){grid-column:1/-1;font-size:12px;opacity:.7}#s3 td:nth-child(2){grid-column:1}#s3 td:nth-child(3){grid-column:2;grid-row:2;text-align:right;font-weight:700}
- #s3 td:nth-child(4){grid-column:1/-1;font-size:12.5px}#s3 td:nth-child(4):before{content:"Gemini thinks: "}
+ #s3 td:nth-child(4){grid-column:1/-1;font-size:12.5px}#s3 td:nth-child(4):before{content:"AI thinks: "}
  #s3 td:nth-child(5){grid-column:1/-1;margin-top:6px}#s3 td:nth-child(5) .seg{display:grid;grid-template-columns:repeat(3,1fr)}#s3 td:nth-child(5) .seg button{padding:9px 4px}}
+.pastebox{border:1px solid #DCE4EE;border-radius:12px;padding:10px 14px;background:#fff}.pastebox summary{cursor:pointer;list-style:revert}.pastebox[open] summary{margin-bottom:4px}
 .aikey{border-radius:12px;padding:12px 14px;background:#F4F1FD;border:1px solid #D9D2F7;display:grid;gap:8px;font-size:13.5px}
+.aikey .seg button[aria-pressed="true"]{background:#185FA5;color:#fff;border-color:#185FA5}
 .aikey.ok{background:#EEF8F3;border-color:#B8E2CF;padding:8px 12px}.aikey input{font-family:inherit}
 .cctop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:6px 0 12px}
 .ccface{position:relative;width:300px;max-width:100%;aspect-ratio:1.586;border-radius:16px;padding:16px 18px;box-shadow:0 10px 24px rgba(10,30,60,.22),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:filter .2s,opacity .2s}
@@ -595,27 +597,45 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
   }};
 
 
-  /* Gemini reading. Each person pastes their own free key; it stays on this device (not in the ledger, not in Drive). */
-  var AIK="mw.ai.key",AIM="gemini-4-hydrogen";
-  function aiKey(){try{return localStorage.getItem(AIK)||""}catch(e){return""}}
+  /* AI reading: Gemini (free key) or Claude (paid key). Keys stay on this device only (not in the ledger, not in Drive). */
+  var AIK="mw.ai.key",CIK="mw.ai.ckey",AIP="mw.ai.prov";
+  var GMODELS=["gemini-4-hydrogen","gemini-3.5-flash-lite","gemini-3.1-flash-lite"],CMODELS=["claude-haiku-5-5","claude-sonnet-5-5"];
+  function lsg(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+  function lss(k,v){try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}
+  function prov(){return lsg(AIP)==="claude"?"claude":"gemini"}
   function b64(blob){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};r.onerror=function(){rej(new Error("Couldn't read the picture."))};r.readAsDataURL(blob)})}
-  function aiText(j){if(!j)return"";if(typeof j.output_text==="string")return j.output_text;var out=[];
+  function sleep(ms,sig){return new Promise(function(res,rej){var t=setTimeout(res,ms);if(sig)sig.addEventListener("abort",function(){clearTimeout(t);rej({code:"cancelled"})},{once:true})})}
+  function gText(j){if(!j)return"";if(typeof j.output_text==="string")return j.output_text;var out=[];
     (j.steps||j.outputs||[]).forEach(function(st){if(st&&st.type&&!/model_output|^text$/.test(st.type))return;(st&&st.content?st.content:[st]).forEach(function(c){if(c&&typeof c.text==="string")out.push(c.text)})});
     if(!out.length&&j.candidates)j.candidates.forEach(function(c){((c.content||{}).parts||[]).forEach(function(p){if(p.text)out.push(p.text)})});return out.join("\n")}
-  async function aiAsk(prompt,opt){opt=opt||{};var k=aiKey();if(!k)throw{code:"no_key"};var input=[];
-    for(var i=0;i<(opt.images||[]).length;i++){var im=opt.images[i];input.push({type:"image",data:await b64(im),mime_type:im.type||"image/jpeg"})}
-    input.push({type:"text",text:prompt});var r;
-    try{r=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",signal:opt.signal,headers:{"x-goog-api-key":k,"Content-Type":"application/json"},body:JSON.stringify({model:AIM,input:input,store:false})})}
-    catch(e){if(e&&e.name==="AbortError")throw{code:"cancelled"};throw{message:"Couldn't reach Gemini. Check your internet and try again."}}
+  function busy(status,msg){return status===503||status===500||status===502||status===504||status===529||/high demand|overload|unavailable|try again later|capacity/i.test(msg||"")}
+  async function oneCall(P,model,k,imgs,prompt,sig){var url,headers,body;
+    if(P==="gemini"){var input=imgs.map(function(x){return{type:"image",data:x.data,mime_type:x.mime}});input.push({type:"text",text:prompt});
+      url="https://generativelanguage.googleapis.com/v1beta/interactions";headers={"x-goog-api-key":k,"Content-Type":"application/json"};body={model:model,input:input,store:false}}
+    else{var content=imgs.map(function(x){return{type:"image",source:{type:"base64",media_type:x.mime,data:x.data}}});content.push({type:"text",text:prompt});
+      url="https://api.anthropic.com/v1/messages";headers={"x-api-key":k,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true","content-type":"application/json"};
+      body={model:model,max_tokens:16000,messages:[{role:"user",content:content}]}}
+    var r;try{r=await fetch(url,{method:"POST",signal:sig,headers:headers,body:JSON.stringify(body)})}
+    catch(e){if(e&&e.name==="AbortError")throw{code:"cancelled"};throw{net:true,message:"Couldn't reach "+(P==="gemini"?"Gemini":"Claude")+". Check your internet and try again."}}
     var t=await r.text(),j=null;try{j=JSON.parse(t)}catch(e){}
-    if(!r.ok){var er=(j&&(j.error||(j[0]&&j[0].error)))||{},msg=String(er.message||"");
-      if(r.status===429)throw{code:"rate_limited"};if(/api key/i.test(msg)||r.status===401||r.status===403)throw{code:"bad_key"};if(r.status===413)throw{code:"prompt_too_large"};
-      throw{message:"Gemini said: "+(msg||("error "+r.status))}}
-    return aiText(j)}
+    if(r.ok)return P==="gemini"?gText(j):((j&&j.content)||[]).filter(function(c){return c.type==="text"}).map(function(c){return c.text}).join("\n");
+    var er=(j&&(j.error||(j[0]&&j[0].error)))||{},msg=String(er.message||"");
+    if(r.status===401||r.status===403||/api key|x-api-key|authentication/i.test(msg))throw{code:"bad_key"};
+    if(/credit balance|billing|purchase credits/i.test(msg))throw{code:"no_credit"};
+    if(r.status===413||/too large|too long|prompt is too long/i.test(msg))throw{code:"prompt_too_large"};
+    throw{status:r.status,busy:busy(r.status,msg)||r.status===429,rate:r.status===429,message:msg||("error "+r.status)}}
+  async function aiAsk(prompt,opt){opt=opt||{};var P=prov(),k=lsg(P==="gemini"?AIK:CIK);if(!k)throw{code:"no_key"};
+    var note=opt.note||function(){},imgs=[];for(var i=0;i<(opt.images||[]).length;i++){var im=opt.images[i];imgs.push({data:await b64(im),mime:im.type||"image/jpeg"})}
+    var models=P==="gemini"?GMODELS:CMODELS,name=P==="gemini"?"Gemini":"Claude",last=null;
+    for(var m=0;m<models.length;m++){for(var a=0;a<3;a++){
+      try{if(m||a)note(name+" is busy. Trying again"+(m?" with a lighter model":"")+"…");return await oneCall(P,models[m],k,imgs,prompt,opt.signal)}
+      catch(e){if(!e||!e.busy)throw e;last=e;await sleep([3000,7000,12000][a],opt.signal)}}}
+    if(last&&last.rate)throw{code:"rate_limited"};
+    throw{code:"busy",message:name+" is very busy right now ("+(last&&last.message||"")+"). Wait a few minutes and press Read again"+(P==="gemini"?", or switch to Claude.":".")}}
   var sampler={limits:function(){return Promise.resolve({images:{maxCount:4}})},
     text:function(p,o){return aiAsk(p,o)},
     json:async function(p,o){var t=await aiAsk(p,o),a=t.indexOf("["),b=t.lastIndexOf("]");if(a<0||b<a)throw{code:"invalid_json"};try{return JSON.parse(t.slice(a,b+1))}catch(e){throw{code:"invalid_json"}}}};
-  window.mwAI={key:aiKey,set:function(v){try{if(v)localStorage.setItem(AIK,v);else localStorage.removeItem(AIK)}catch(e){}}};
+  window.mwAI={prov:prov,setProv:function(v){lss(AIP,v==="claude"?"claude":"")},key:function(P){return lsg((P||prov())==="claude"?CIK:AIK)},set:function(v,P){lss((P||prov())==="claude"?CIK:AIK,v)}};
   window.claude={use:function(n){
     if(n==="sample")return Promise.resolve(sampler);
     if(n==="mcp")return Promise.resolve({callTool:callTool});
@@ -1042,16 +1062,22 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
         <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
         <div class="files" id="fileList"></div>
       </div>
+      <details class="pastebox" id="pasteBox"><summary><b>Or paste a list</b> <span class="sub">free · e.g. from the Claude or Gemini app</span></summary>
+        <ol class="sub" style="margin:8px 0 8px 18px;padding:0;display:grid;gap:3px"><li>Open the Claude app (your Pro plan) and upload the statement.</li><li>Press <b>Copy the request</b> below, paste it in the chat and send.</li><li>Copy Claude's whole answer, paste it in the box and press <b>Use this list</b>.</li></ol>
+        <div class="row" style="gap:8px;margin-bottom:8px"><button type="button" id="pasteAsk">Copy the request</button><span class="sub" id="pasteAskSt"></span></div>
+        <textarea id="pasteIn" rows="7" placeholder="Paste the list here. Any of these work:&#10;03/12/2026 | SHELL SENAI | 120.50 | Claim&#10;05/12  LAZADA MY  89.90&#10;10/12/2026, PAYMENT - THANK YOU, 1,200.00 CR" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+        <div class="row" style="gap:8px;margin-top:8px"><button class="primary" type="button" id="pasteGo">Use this list</button><button type="button" id="pasteClr">Clear</button><span class="status" id="pasteSt"></span></div>
+      </details>
       <div class="aikey" id="aiKeyBox"></div>
       <div class="row"><button class="primary" id="readBtn" disabled>Read with Gemini</button><button id="stopBtn" hidden>Stop</button><span class="status" id="readStatus"></span></div>
     </section>
 
     <section class="upsec" id="s3" hidden>
       <h2>Check and save</h2>
-      <div class="sub">Gemini has guessed each line. You decide. Payments and refunds start as Ignore.</div>
-      <div class="row"><button id="useGuess">Use Gemini's guesses</button></div>
+      <div class="sub">The AI has guessed each line. You decide. Payments and refunds start as Ignore.</div>
+      <div class="row"><button id="useGuess">Use the AI's guesses</button></div>
       <div class="totals" id="totals"></div>
-      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Merchant</th><th class="r">RM</th><th>Gemini</th><th>Your call</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Merchant</th><th class="r">RM</th><th>AI guess</th><th>Your call</th></tr></thead><tbody id="rows"></tbody></table></div>
       <div class="linkbox"><b style="font-size:14px">Goes to your checklist automatically</b><div class="note">Personal lines on the cards you count go into one checklist item, <b>Credit Card Expenses</b> under Debt. It updates by itself. Claims stay out of it, because they're paid back.</div></div>
       <div class="row"><button class="primary" id="saveBtn">Save to <span id="saveMonth">sheet</span></button><button id="discardBtn">Discard</button></div>
       <div class="status" id="saveStatus"></div>
@@ -2121,17 +2147,72 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(b.id==="otherAdd"){if(M.other.length>=20){status($("#otherSt"),"20 lines is the limit for one month.","err");return}M.other.push({s:"",a:0});renderOther();const ins=$$("#otherRows [data-of=s]");if(ins.length)ins[ins.length-1].focus();return}
   if(b.dataset&&b.dataset.orm!=null){M.other.splice(+b.dataset.orm,1);if(!M.other.length)M.other.push({s:"",a:0});renderOther();renderTally();otherSaveSoon()}});
 /* ---------- Gemini key (this device only) ---------- */
-function renderAiKey(){const b=$("#aiKeyBox");if(!b||!window.mwAI)return;const k=window.mwAI.key();b.className="aikey"+(k?" ok":"");
-  b.innerHTML=k?`<div class="row" style="gap:8px">✓ <span>Gemini key saved on this device (…${esc(k.slice(-4))}).</span><span class="spacer"></span><button id="aiKeyChg" style="padding:4px 10px;font-size:12.5px">Change</button><button id="aiKeyDel" style="padding:4px 10px;font-size:12.5px">Remove</button></div>`
-  :`<b>One-time setup: your free Gemini key</b>
-   <div>Gemini reads the statement for you. It needs <b>your own</b> free key:</div>
-   <ol style="margin:0 0 0 18px;padding:0;display:grid;gap:2px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Press <b>Create API key</b> and copy it.</li><li>Paste it here and press Save.</li></ol>
-   <div class="row" style="gap:8px"><input type="password" id="aiKeyIn" placeholder="Paste your Gemini API key" autocomplete="off" style="flex:1;min-width:180px"><button class="primary" id="aiKeySave">Save</button></div>
-   <div class="sub">The key stays in this browser only. It is not saved in your ledger or your Google Drive, so add it once on each phone or computer. Your statement goes straight from this device to Google.</div>`}
-document.addEventListener("click",e=>{const b=e.target.closest("#aiKeySave,#aiKeyChg,#aiKeyDel");if(!b)return;
-  if(b.id==="aiKeySave"){const v=($("#aiKeyIn").value||"").trim();if(v.length<20){status($("#readStatus"),"That doesn't look like a Gemini key. Copy the whole key from AI Studio.","err");return}window.mwAI.set(v);renderAiKey();status($("#readStatus"),"Key saved on this device. Choose your statement and press Read with Gemini.","ok");return}
+const aiName=()=>window.mwAI&&window.mwAI.prov()==="claude"?"Claude":"Gemini";
+function renderAiKey(){const b=$("#aiKeyBox");if(!b||!window.mwAI)return;const P=window.mwAI.prov(),k=window.mwAI.key(),nm=aiName();
+  const pick=`<div class="row" style="gap:6px;flex-wrap:wrap"><span class="sub">Read with:</span><span class="seg"><button type="button" data-aip="gemini" aria-pressed="${P==="gemini"}">Gemini · free</button><button type="button" data-aip="claude" aria-pressed="${P==="claude"}">Claude · paid</button></span></div>`;
+  $("#readBtn").textContent="Read with "+nm;b.className="aikey"+(k?" ok":"");
+  b.innerHTML=pick+(k?`<div class="row" style="gap:8px">✓ <span>${nm} key saved on this device (…${esc(k.slice(-4))}).</span><span class="spacer"></span><button id="aiKeyChg" style="padding:4px 10px;font-size:12.5px">Change</button><button id="aiKeyDel" style="padding:4px 10px;font-size:12.5px">Remove</button></div>`
+  :(P==="gemini"?`<b>One-time setup: your free Gemini key</b>
+   <ol style="margin:0 0 0 18px;padding:0;display:grid;gap:2px"><li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.</li><li>Press <b>Create API key</b> and copy it.</li><li>Paste it here and press Save.</li></ol>`
+   :`<b>One-time setup: your Claude key (paid)</b>
+   <ol style="margin:0 0 0 18px;padding:0;display:grid;gap:2px"><li>Open <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and sign up or sign in.</li><li>Under <b>Billing</b>, add some credit (Claude has no free tier).</li><li>Under <b>API keys</b>, press <b>Create key</b>, copy it, paste it here and press Save.</li></ol>
+   <div class="sub">It uses Claude Haiku, the cheapest model, and costs about a sen per statement. If Haiku is busy it tries Claude Sonnet, which costs more.</div>`)+
+   `<div class="row" style="gap:8px"><input type="password" id="aiKeyIn" placeholder="Paste your ${nm} API key" autocomplete="off" style="flex:1;min-width:180px"><button class="primary" id="aiKeySave">Save</button></div>
+   <div class="sub">The key stays in this browser only. It is not saved in your ledger or your Google Drive, so add it once on each phone or computer. Your statement goes straight from this device to ${P==="gemini"?"Google":"Anthropic"}.</div>`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aip]");if(!b)return;window.mwAI.setProv(b.dataset.aip);renderAiKey();status($("#readStatus"),"")});
+document.addEventListener("click",e=>{const b=e.target.closest("#aiKeySave,#aiKeyChg,#aiKeyDel");if(!b)return;const nm=aiName();
+  if(b.id==="aiKeySave"){const v=($("#aiKeyIn").value||"").trim();if(v.length<20){status($("#readStatus"),"That doesn't look like a "+nm+" key. Copy the whole key.","err");return}
+    if(nm==="Gemini"&&/^sk-ant-/.test(v)){status($("#readStatus"),"That is a Claude key. Press Claude · paid first, then paste it.","err");return}
+    if(nm==="Claude"&&!/^sk-ant-/.test(v)){status($("#readStatus"),"Claude keys start with sk-ant-. Copy the whole key from console.anthropic.com.","err");return}
+    window.mwAI.set(v);renderAiKey();status($("#readStatus"),"Key saved on this device. Choose your statement and press Read with "+nm+".","ok");return}
   if(b.id==="aiKeyChg"){window.mwAI.set("");renderAiKey();const i=$("#aiKeyIn");if(i)i.focus();return}
-  if(b.id==="aiKeyDel"){window.mwAI.set("");renderAiKey();status($("#readStatus"),"Gemini key removed from this device.","ok")}});
+  if(b.id==="aiKeyDel"){window.mwAI.set("");renderAiKey();status($("#readStatus"),nm+" key removed from this device.","ok")}});
+/* ---------- paste a list (raw columns from any AI chat, Excel or the bank site) ---------- */
+const PASTE_ASK=`Read this credit card statement and list every transaction (purchases, payments, refunds, fees).
+Reply with one line per transaction in exactly this format, no other text:
+DD/MM/YYYY | MERCHANT | AMOUNT | TYPE
+- AMOUNT in RM with 2 decimals; add CR after payments, refunds and credits.
+- TYPE is Personal, Claim (fuel, toll, parking, hotel, flights, work phone, outstation meals) or Ignore (card payments, refunds).
+- Skip previous balance, minimum payment, totals and reward points.`;
+const MON3=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function pDate(t){t=String(t||"").trim();let m,y=+(S.month||"").split(" ")[1]||new Date().getFullYear();
+  if(m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  if(m=t.match(/^(\d{1,2})[\/\-.](\d{1,2})(?:[\/\-.](\d{2,4}))?$/)){const yy=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):y;return `${yy}-${m[2].padStart(2,"0")}-${m[1].padStart(2,"0")}`}
+  if(m=t.match(/^(\d{1,2})[\s\-]([A-Za-z]{3})[a-z]*[\s\-]?(\d{2,4})?$/)){const k=MON3.indexOf(m[2].toLowerCase());if(k>=0){const yy=m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):y;return `${yy}-${String(k+1).padStart(2,"0")}-${m[1].padStart(2,"0")}`}}
+  return ""}
+const DATE_RX=/^(\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/\-.]\d{1,2}(?:[\/\-.]\d{2,4})?|\d{1,2}[\s\-][A-Za-z]{3}[a-z]*(?:[\s\-]\d{2,4})?)\b/;
+const AMT_RX=/(-)?\s*(?:RM|MYR)?\s*(-)?\s*(\d{1,3}(?:,\d{3})+|\d+)(\.\d{1,2})?\s*(CR|DR|-)?$/i;
+function pAmt(t){const m=String(t||"").trim().match(AMT_RX);if(!m||(!m[4]&&!/RM|MYR/i.test(t)&&!/^\s*-?\d+\s*$/.test(t)))return null;let v=+(m[3].replace(/,/g,"")+(m[4]||""));if(m[1]||m[2]||/^(CR|-)$/i.test(m[5]||""))v=-v;return Math.round(v*100)/100}
+function pType(t){t=String(t||"").toLowerCase();return /claim/.test(t)?"Claim":/ignore|payment|refund|credit/.test(t)?"Ignore":/personal/.test(t)?"Personal":/covered|in my list/.test(t)?"In my list":""}
+const CLAIM_RX=/shell|petronas|petron|caltex|bhp|setel|esso|plus\b|toll|touch ?n ?go|tng|parking|park|hotel|airasia|malaysia airlines|firefly|batik|celcom|grab ?car|lebuhraya/i;
+function parsePaste(raw){const out=[];raw=String(raw||"").replace(/\r/g,"");
+  const js=raw.indexOf("["),je=raw.lastIndexOf("]");
+  if(js>=0&&je>js){try{const a=JSON.parse(raw.slice(js,je+1));if(Array.isArray(a))a.forEach(r=>{if(!r)return;const amt=typeof r.amount==="number"?r.amount:pAmt(r.amount||r.amt||r.rm);const desc=r.desc||r.merchant||r.description||"";if(desc&&amt!=null)out.push({date:pDate(r.date)||(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:""),desc:String(desc),amount:amt,t:pType(r.type||r.guess||r.kind)})});if(out.length)return out}catch(e){}}
+  for(let line of raw.split("\n")){line=line.replace(/\*\*/g,"").trim();if(!line||/^[|:\-\s]+$/.test(line))continue;
+    let cells=null;if(line.includes("|"))cells=line.split("|").map(x=>x.trim()).filter(Boolean);else if(line.includes("\t"))cells=line.split("\t").map(x=>x.trim()).filter(Boolean);
+    else if(/","|^"/.test(line))cells=(line.match(/("([^"]|"")*"|[^,]+)/g)||[]).map(x=>x.replace(/^"|"$/g,"").replace(/""/g,'"').trim());
+    let date="",amt=null,typ="",desc="";
+    if(cells&&cells.length>=2){const di=cells.findIndex(c=>DATE_RX.test(c)&&pDate(c.match(DATE_RX)[1]));if(di>=0)date=pDate(cells[di].match(DATE_RX)[1]);
+      let ai=-1;for(let k=cells.length-1;k>=0;k--){if(k!==di&&pAmt(cells[k])!=null){ai=k;break}}if(ai<0)continue;amt=pAmt(cells[ai]);
+      const ti=cells.findIndex((c,k)=>k!==ai&&k!==di&&/^(personal|claim|ignore|payment|refund|covered|in my list)$/i.test(c));if(ti>=0)typ=pType(cells[ti]);
+      desc=cells.filter((c,k)=>k!==di&&k!==ai&&k!==ti).sort((a,b)=>b.length-a.length)[0]||""}
+    else{const dm=line.match(DATE_RX);let rest=line;if(dm){date=pDate(dm[1]);rest=line.slice(dm[0].length).replace(/^[\s,;]+/,"").trim()}
+      const tm=rest.match(/\s(personal|claim|ignore)\s*$/i);if(tm){typ=pType(tm[1]);rest=rest.slice(0,tm.index).trim()}
+      if(/,\s*[^,]+,\s*/.test(rest)&&!/\d,\d{3}/.test(rest.split(",").slice(-1)[0]||"")){const cs=rest.split(/\s*,\s*/);const a=pAmt(cs[cs.length-1]);if(a!=null){amt=a;desc=cs.slice(0,-1).join(", ")}}
+      if(amt==null){const am=rest.match(/(-?\s*(?:RM|MYR)?\s*-?\s*(?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}\s*(?:CR|DR)?)\s*$/i);if(!am)continue;amt=pAmt(am[1]);desc=rest.slice(0,am.index).replace(/[,|]\s*$/,"").trim()}}
+    desc=desc.replace(/^[-–•\d.)\s]+(?=[A-Za-z])/,"").trim();
+    if(!desc||amt==null||/^(date|tarikh|total|jumlah|balance|baki|previous|minimum)/i.test(desc))continue;
+    if(/^(date|tarikh)$/i.test(desc))continue;out.push({date,desc,amount:amt,t:typ})}
+  return out}
+document.addEventListener("click",async e=>{const b=e.target.closest("#pasteAsk,#pasteGo,#pasteClr");if(!b)return;
+  if(b.id==="pasteAsk"){try{await navigator.clipboard.writeText(PASTE_ASK);$("#pasteAskSt").textContent="Copied. Paste it in the Claude app with your statement."}catch(_){$("#pasteIn").value=PASTE_ASK;$("#pasteIn").select();$("#pasteAskSt").textContent="Copy the text in the box (it is selected), then clear the box."}return}
+  if(b.id==="pasteClr"){$("#pasteIn").value="";status($("#pasteSt"),"");return}
+  const st=$("#pasteSt"),rows=parsePaste($("#pasteIn").value);
+  if(!rows.length){status(st,"No lines found. Each line needs a merchant and an amount like 120.50.","err");return}
+  if(S.review.length&&!confirm("Replace the "+S.review.length+" lines waiting below with this list?"))return;
+  S.review=rows.map((r,i)=>{const pay=r.amount<0||/payment|thank you|bayaran|terima kasih|refund|reversal/i.test(r.desc);const g=r.t||(pay?"Ignore":CLAIM_RX.test(r.desc)?"Claim":"Personal");
+    return{i,date:r.date,desc:r.desc.slice(0,120),amount:r.amount,cat:"",guess:g,why:r.t?"from your paste":"",type:pay?"Ignore":""}});
+  renderReview();status(st,`${rows.length} line${rows.length===1?"":"s"} read. Check them below.`,"ok");$("#s3").scrollIntoView({behavior:"smooth",block:"start"})});
 /* ---------- upload ---------- */
 function setFiles(list){for(const f of list)S.files.push(f);$("#fileList").innerHTML=S.files.map((f,i)=>`<span>${esc(f.name||"photo")} <button data-rm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");updateReadBtn()}
 function updateReadBtn(){$("#readBtn").disabled=!S.files.length||!S.sample||!S.month||S.busy}
@@ -2179,15 +2260,15 @@ $("#readBtn").onclick=async()=>{
     if(imgs.length){if(!S.limits||!S.limits.images)throw{message:"This view can't send images to Gemini. Try a text PDF, or open the page in the Gemini app."};
       const n=Math.max(1,Math.min(S.limits.images.maxCount||4,4));for(let i=0;i<imgs.length;i+=n)jobs.push({imgs:imgs.slice(i,i+n)})}
     if(!jobs.length)throw{message:"Nothing readable in those files."};
-    for(let j=0;j<jobs.length;j++){ctl=new AbortController();st(`Gemini is reading part ${j+1} of ${jobs.length}. Usually 20 to 60 seconds…`);
-      const opt={signal:ctl.signal,cache:false};if(jobs[j].imgs)opt.images=jobs[j].imgs;
+    for(let j=0;j<jobs.length;j++){ctl=new AbortController();st(`${aiName()} is reading part ${j+1} of ${jobs.length}. Usually 20 to 60 seconds…`);
+      const opt={signal:ctl.signal,cache:false,note:st};if(jobs[j].imgs)opt.images=jobs[j].imgs;
       const res=await S.sample.json(prompt(src,jobs[j].text||""),opt);if(Array.isArray(res))for(const r of res)if(r&&r.desc!=null&&isFinite(+r.amount))found.push(r)}
     S.review=found.map((r,i)=>({i,date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:"",desc:String(r.desc).slice(0,120),amount:Math.round(+r.amount*100)/100,cat:r.cat||"",
       guess:GUESS[r.guess]||((+r.amount)<0?"Ignore":"Personal"),why:r.why||"",type:(r.kind==="payment"||(+r.amount<0&&r.kind!=="refund"))?"Ignore":""}));
-    S.files=[];setFiles([]);st(found.length?`${found.length} lines found. Check them below.`:"Gemini found no transactions in that file.");
+    S.files=[];setFiles([]);st(found.length?`${found.length} lines found. Check them below.`:aiName()+" found no transactions in that file.");
     renderReview();if(found.length)$("#s3").scrollIntoView({behavior:"smooth",block:"start"});
   }catch(e){st(({cancelled:"Stopped.",not_granted:"Gemini access was not allowed for this page.",rate_limited:"Too many requests. Wait a minute and try again.",
-      invalid_json:"Gemini's answer couldn't be read as a list. Try again, or use a clearer photo.",image_rejected:"One image couldn't be used. Try a JPG or PNG under 20 MB.",prompt_too_large:"Too long. Upload fewer pages at a time.",no_key:"First paste your free Gemini key in the box above.",bad_key:"Google didn't accept that Gemini key. Press Change and paste it again from aistudio.google.com/apikey."})[e&&e.code]||(e&&e.message)||"Couldn't read the file.");$("#readStatus").classList.add("err")}
+      invalid_json:aiName()+"'s answer couldn't be read as a list. Try again, or use a clearer photo.",image_rejected:"One image couldn't be used. Try a JPG or PNG under 20 MB.",prompt_too_large:"Too long. Upload fewer pages at a time.",no_key:"First paste your "+aiName()+" key in the box above.",bad_key:aiName()==="Gemini"?"Google didn't accept that Gemini key. Press Change and paste it again from aistudio.google.com/apikey.":"Anthropic didn't accept that Claude key. Press Change and paste it again from console.anthropic.com.",no_credit:"Your Anthropic account has no credit left. Add credit under Billing at console.anthropic.com, then press Read again."})[e&&e.code]||(e&&e.message)||"Couldn't read the file.");$("#readStatus").classList.add("err")}
   S.busy=false;updateReadBtn();$("#stopBtn").hidden=true};
 $("#stopBtn").onclick=()=>ctl&&ctl.abort();
 function renderReview(){$("#s3").hidden=!S.review.length;
@@ -2200,7 +2281,7 @@ $("#useGuess").onclick=()=>{S.review.forEach(x=>{if(!x.type)x.type=x.guess});ren
 $("#discardBtn").onclick=()=>{S.review=[];renderReview();status($("#saveStatus"),"")};
 $("#upClose").onclick=()=>{if(S.review.length){status($("#saveStatus"),"Save or discard these lines first.","err");return}S.upCard=null;renderSpend()};
 $("#saveBtn").onclick=async()=>{
-  const un=S.review.filter(x=>!x.type).length;if(un){status($("#saveStatus"),`Choose a type for the ${un} line(s) still open, or press "Use Gemini's guesses".`,"err");return}
+  const un=S.review.filter(x=>!x.type).length;if(un){status($("#saveStatus"),`Choose a type for the ${un} line(s) still open, or press "Use the AI's guesses".`,"err");return}
   const src=S.upCard||$("#srcIn").value.trim()||"Card";
   const b=$("#saveBtn");b.disabled=true;status($("#saveStatus"),"Saving to "+S.month+"…");
   try{
@@ -2934,9 +3015,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.7 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.9 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-07.7";
+window.MW_BUILD="2026-12-07.9";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
