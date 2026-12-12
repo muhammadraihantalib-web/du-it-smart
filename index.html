@@ -305,6 +305,10 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
  .pltab td.c-d{grid-row:1;grid-column:1/-1;font-size:12px;opacity:.7}.pltab td.c-i{grid-row:2;grid-column:1/3}.pltab td.c-r{grid-row:2;grid-column:3;text-align:right;font-weight:700}.pltab td.c-x{grid-row:2;grid-column:4}
  .pltab td.c-t{grid-row:3;grid-column:1}.pltab td.c-t select{width:100%;min-width:0}.pltab td.c-m{grid-row:3;grid-column:2/-1}.pltab td.c-m input{width:100%;min-width:0;box-sizing:border-box}.pltab td[colspan]{grid-column:1/-1;grid-row:auto}
  .plchip{min-width:0;flex:1 1 40%}}
+.shotbar{display:grid;grid-template-columns:240px minmax(0,1fr);gap:14px;align-items:center;padding:12px;margin-top:12px;border:2px solid var(--accent);border-radius:14px;background:var(--sunk)}
+.shotbar video{width:100%;border-radius:10px;background:#000;max-height:180px;object-fit:contain}.shotbar.flash{animation:plflash .35s}@keyframes plflash{0%{background:#fff}100%{background:var(--sunk)}}
+.plth{height:30px;width:auto;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+@media (max-width:640px){.shotbar{grid-template-columns:1fr}}
 .ckbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.ckwarn{color:var(--crit);font-weight:600;margin-top:6px}
 .sd.part i{background:linear-gradient(90deg,var(--good) 50%,var(--warn) 50%);border-color:var(--warn)}
 .sd.due i{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
@@ -1134,9 +1138,17 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
       <div class="sub">Take screenshots of the bill or instalment page in the app. The AI lists each amount, then you check it.</div>
       <div class="drop" id="plDrop">
         <div style="font-weight:600">Drop screenshots here, or</div>
-        <div class="row" style="justify-content:center"><label class="btn primary" for="plFile">Choose screenshots</label><label class="btn" for="plCam">Take a photo</label></div>
+        <div class="row" style="justify-content:center"><button type="button" class="primary" id="plShot" hidden>📸 Screenshot from screen</button><label class="btn" id="plFileLbl" for="plFile">Choose screenshots</label><label class="btn" for="plCam">Take a photo</label></div>
+        <div class="sub" id="plShotTip" hidden>Or press <b>Win + Shift + S</b> (Mac: <b>Cmd + Ctrl + Shift + 4</b>), pick the area, then press <b>Ctrl + V</b> here. Nothing is saved to Downloads.</div>
         <input type="file" id="plFile" accept="image/*" multiple hidden><input type="file" id="plCam" accept="image/*" capture="environment" hidden>
         <div class="files" id="plFiles"></div>
+      </div>
+      <div class="shotbar" id="plShotBar" hidden>
+        <video id="plShotVid" muted playsinline></video>
+        <div><b>Sharing: <span id="plShotSrc">your screen</span></b>
+          <div class="sub">Open the bill page in that window. Press <b>Take shot</b>, scroll down, press <b>Take shot</b> again. Press <b>Done</b> when you have it all. Tip: put the two windows side by side.</div>
+          <div class="row"><button class="primary" id="plShotTake">Take shot</button><button id="plShotLater">Take shot in 3 s</button><button id="plShotDone">Done</button></div>
+          <div class="status" id="plShotSt"></div></div>
       </div>
       <div class="row"><button class="primary" id="plRead" disabled>Read screenshots</button><button id="plStop" hidden>Stop</button><span class="status" id="plReadSt"></span></div>
       <details id="plPasteBox" class="pastebox">
@@ -1465,7 +1477,7 @@ $("#copyBtn").onclick=async()=>{const name=$("#nameIn").value.trim()||"Me",b=$("
   b.disabled=false};
 
 /* ---------- tabs ---------- */
-function showTab(t){S.tab=t;ls.set("md.tab",t);$("#v-setup").hidden=true;$("#tabs").hidden=!S.id;$$("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
+function showTab(t){if(t!=="bnpl"&&typeof plShotStop==="function"&&plStream)plShotStop();S.tab=t;ls.set("md.tab",t);$("#v-setup").hidden=true;$("#tabs").hidden=!S.id;$$("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
   ["check","card","bnpl","claim","future","savings","yearly","forecast","whatif","health"].forEach(v=>$("#v-"+v).hidden=v!==t||!S.id);
   if(t==="claim"&&S.id){loadClaim().then(renderClaim).catch(e=>status($("#clmStatus"),errText(e),"err"));renderClaim()}
   if(t==="bnpl"&&S.id){loadPL().then(renderPL).catch(e=>status($("#plStatus"),errText(e),"err"));renderPL()}
@@ -2021,7 +2033,8 @@ Rules:
 - If only a total bill is shown with no breakdown, return one item for the total.
 - Skip the credit limit, available limit, vouchers, ads, and totals that repeat lines you already listed.
 - "claim" = a work expense claimed back from the employer (${hints||"fuel, toll, parking, work phone bill, hotel, outstation meals"}). "other" = refunds, late fees or anything unclear. Otherwise "personal".`}
-function plFiles(list){for(const f of list)PL.files.push(f);$("#plFiles").innerHTML=PL.files.map((f,i)=>`<span>${esc(f.name||"photo")} <button data-plfrm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");plBtns()}
+const plThumb=new WeakMap();const plUrl=f=>{if(!plThumb.has(f))plThumb.set(f,URL.createObjectURL(f));return plThumb.get(f)};
+function plFiles(list){for(const f of list)PL.files.push(f);$("#plFiles").innerHTML=PL.files.map((f,i)=>`<span>${(f.type||"").startsWith("image/")?`<img src="${plUrl(f)}" alt="" class="plth">`:""}${esc(f.name||"photo")} <button data-plfrm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");plBtns()}
 function plBtns(){$("#plRead").disabled=!PL.files.length||PL.busy||!S.month;$("#plStop").hidden=!PL.busy;$("#plRead").textContent="Read with "+(window.mwAI?aiName():"AI")}
 $("#plFile").onchange=e=>{plFiles(e.target.files);e.target.value=""};$("#plCam").onchange=e=>{plFiles(e.target.files);e.target.value=""};
 {const d=$("#plDrop");d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});d.addEventListener("dragleave",()=>d.classList.remove("over"));d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");plFiles([...e.dataTransfer.files].filter(f=>(f.type||"").startsWith("image/")))})}
@@ -2058,6 +2071,28 @@ $("#plRead").onclick=async()=>{const st=t=>status($("#plReadSt"),t);if(!S.sample
   catch(e){st(({cancelled:"Stopped.",no_key:"First add your Gemini or Claude key: Credit card tab → ⬆ Upload statement → key box. The same key works here.",bad_key:"The AI key wasn't accepted. Change it in Credit card → ⬆ Upload statement.",rate_limited:"Too many requests. Wait a minute and try again.",no_credit:"Your Anthropic account has no credit left. Use Or paste a list instead.",invalid_json:"The answer couldn't be read as a list. Try again, or use Or paste a list."})[e&&e.code]||(e&&e.message)||"Couldn't read the screenshots.");$("#plReadSt").classList.add("err")}
   PL.busy=false;plBtns()};
 $("#plStop").onclick=()=>PL.ctl&&PL.ctl.abort();
+/* direct screenshots: share a window or screen once, then take as many shots as needed */
+var plStream=null,plShotN=0,plTimer=null;
+{const can=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);$("#plShot").hidden=!can;$("#plShotTip").hidden=!can;if(can)$("#plFileLbl").classList.remove("primary")}
+async function plShotStart(){if(plStream){$("#plShotBar").scrollIntoView({behavior:"smooth",block:"center"});return}
+  try{plStream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"window",frameRate:5},audio:false,selfBrowserSurface:"exclude",surfaceSwitching:"include"})}
+  catch(e){status($("#plReadSt"),e&&e.name==="NotAllowedError"?"Screen sharing was cancelled. Press 📸 again when ready.":"This browser can't share the screen. Use Choose screenshots, or Win + Shift + S then Ctrl + V.","err");return}
+  const v=$("#plShotVid");v.srcObject=plStream;await v.play().catch(()=>{});
+  const tr=plStream.getVideoTracks()[0];$("#plShotSrc").textContent=tr.label||"your screen";tr.onended=()=>plShotStop(true);
+  $("#plShotBar").hidden=false;status($("#plShotSt"),"");status($("#plReadSt"),"");$("#plShotBar").scrollIntoView({behavior:"smooth",block:"center"})}
+async function plShotTake(){const v=$("#plShotVid");
+  for(let i=0;i<20&&plStream&&!v.videoWidth;i++)await new Promise(r=>setTimeout(r,100));
+  if(!plStream||!v.videoWidth){status($("#plShotSt"),"The shared window isn't showing yet. Wait a second and try again.","err");return}
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
+  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));plShotN++;plFiles([new File([b],`Screenshot ${plShotN}.jpg`,{type:"image/jpeg"})]);
+  const bar=$("#plShotBar");bar.classList.remove("flash");void bar.offsetWidth;bar.classList.add("flash");
+  status($("#plShotSt"),`Shot taken (${PL.files.length} ready). Scroll and take another, or press Done.`,"ok")}
+function plShotStop(ended){clearInterval(plTimer);plTimer=null;if(plStream)plStream.getTracks().forEach(t=>t.stop());plStream=null;const v=$("#plShotVid");if(v)v.srcObject=null;$("#plShotBar").hidden=true;
+  if(PL.files.length)status($("#plReadSt"),`${PL.files.length} screenshot${PL.files.length>1?"s":""} ready. Press Read with ${aiName()} below.`,"ok");else if(ended)status($("#plReadSt"),"Screen sharing stopped.")}
+document.addEventListener("click",e=>{const b=e.target.closest("#plShot,#plShotTake,#plShotLater,#plShotDone");if(!b)return;
+  if(b.id==="plShot")return plShotStart();if(b.id==="plShotTake")return plShotTake();if(b.id==="plShotDone")return plShotStop();
+  if(b.id==="plShotLater"){if(plTimer)return;let n=3;status($("#plShotSt"),"Taking the shot in 3…");plTimer=setInterval(()=>{n--;if(n>0)status($("#plShotSt"),"Taking the shot in "+n+"…");else{clearInterval(plTimer);plTimer=null;plShotTake()}},1000)}});
+
 document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.plrt!=null){PL.review[+t.dataset.plrt].type=t.value;return}
   if(t.dataset.plrr!=null){PL.review[+t.dataset.plrr].rem=t.value.trim();return}
@@ -3220,9 +3255,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.1 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.2 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-13.1";
+window.MW_BUILD="2026-12-13.2";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
