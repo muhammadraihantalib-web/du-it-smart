@@ -294,6 +294,17 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
 .sd{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);min-width:30px;text-align:center;line-height:1.1}
 .sd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
 .sd.ok i{background:var(--good);border-color:var(--good)}
+.plchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.plchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 14px;border-radius:14px;min-width:120px;text-align:left}
+.plchip small{font-size:12.5px;opacity:.75}.plchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pltot{display:grid;gap:4px;margin:12px 0 6px;max-width:460px}.pltab input.plrem{min-width:150px;width:100%}.pltab select{min-width:104px}
+#v-bnpl .pastebox{margin-top:12px}#v-bnpl .pastebox summary{cursor:pointer;font-weight:600}#v-bnpl textarea{width:100%;margin:8px 0;font-family:inherit}
+@media (max-width:640px){.pltab thead{display:none}.pltab table,.pltab tbody{display:block;width:100%}.tablewrap.pltab{overflow:visible}
+ .pltab tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px 10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:center}
+ .pltab td{padding:0!important;border:0!important;text-align:left;min-width:0}
+ .pltab td.c-d{grid-row:1;grid-column:1/-1;font-size:12px;opacity:.7}.pltab td.c-i{grid-row:2;grid-column:1/3}.pltab td.c-r{grid-row:2;grid-column:3;text-align:right;font-weight:700}.pltab td.c-x{grid-row:2;grid-column:4}
+ .pltab td.c-t{grid-row:3;grid-column:1}.pltab td.c-t select{width:100%;min-width:0}.pltab td.c-m{grid-row:3;grid-column:2/-1}.pltab td.c-m input{width:100%;min-width:0;box-sizing:border-box}.pltab td[colspan]{grid-column:1/-1;grid-row:auto}
+ .plchip{min-width:0;flex:1 1 40%}}
 .ckbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.ckwarn{color:var(--crit);font-weight:600;margin-top:6px}
 .sd.part i{background:linear-gradient(90deg,var(--good) 50%,var(--warn) 50%);border-color:var(--warn)}
 .sd.due i{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
@@ -1108,6 +1119,54 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
   </div>
 
   <!-- FUTURE MONEY TAB -->
+  <div id="v-bnpl" class="wrap" style="gap:16px" hidden>
+    <section class="card">
+      <div class="row"><h2 id="plTitle">Pay later</h2><span class="spacer"></span><button id="plAllBtn">Show all months</button></div>
+      <div class="sub">SPayLater, TikTok PayLater, Atome and others. Upload screenshots or paste a list, then mark each line Personal, Claim or Other and add a remark.</div>
+      <div class="plchips" id="plChips"></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="plNewProv" placeholder="Add another, e.g. Atome" style="flex:1;min-width:160px;max-width:280px"><button id="plAddProv">+ Add</button><span class="spacer"></span><button id="plDelProv" class="clr"></button></div>
+      <div class="pltot" id="plTot"></div>
+      <div class="note">Not added to your checklist. If you pay these with a credit card, that card already counts them, so adding them here too would count them twice.</div>
+      <div class="status" id="plStatus"></div>
+    </section>
+    <section class="card">
+      <h2 style="font-size:19px" id="plUpTitle">Add screenshots</h2>
+      <div class="sub">Take screenshots of the bill or instalment page in the app. The AI lists each amount, then you check it.</div>
+      <div class="drop" id="plDrop">
+        <div style="font-weight:600">Drop screenshots here, or</div>
+        <div class="row" style="justify-content:center"><label class="btn primary" for="plFile">Choose screenshots</label><label class="btn" for="plCam">Take a photo</label></div>
+        <input type="file" id="plFile" accept="image/*" multiple hidden><input type="file" id="plCam" accept="image/*" capture="environment" hidden>
+        <div class="files" id="plFiles"></div>
+      </div>
+      <div class="row"><button class="primary" id="plRead" disabled>Read screenshots</button><button id="plStop" hidden>Stop</button><span class="status" id="plReadSt"></span></div>
+      <details id="plPasteBox" class="pastebox">
+        <summary>Or paste a list (free with the Claude or Gemini app)</summary>
+        <ol class="sub" style="margin:6px 0 8px 18px;padding:0"><li>Press <b>Copy the request</b>.</li><li>In the Claude or Gemini app, add your screenshots, paste the request and send.</li><li>Copy the answer, paste it below and press <b>Use this list</b>.</li></ol>
+        <div class="row"><button id="plAsk">Copy the request</button><span class="status" id="plAskSt"></span></div>
+        <textarea id="plIn" rows="6" placeholder="Paste the list here, for example:&#10;10/12/2026 | Shopee - Xiaomi Redmi Note | 89.90 | 2/6&#10;10/12/2026 | TikTok Shop - baju raya | 45.00 | 1/3"></textarea>
+        <div class="row"><button class="primary" id="plGo">Use this list</button><button id="plClr">Clear</button><span class="status" id="plGoSt"></span></div>
+      </details>
+    </section>
+    <section class="card" id="plRevBox" hidden>
+      <h2 style="font-size:19px">Check and save</h2>
+      <div class="sub" id="plRevSub"></div>
+      <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody id="plRevRows"></tbody></table></div>
+      <div class="row"><button class="primary" id="plSaveRev">Save lines</button><button id="plCancelRev">Cancel</button><span class="status" id="plRevSt"></span></div>
+    </section>
+    <section class="card">
+      <h2 style="font-size:19px" id="plLinesTitle">Lines</h2>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        <input type="date" id="plNDate" style="width:auto"><input id="plNDesc" placeholder="Item" style="flex:1;min-width:140px">
+        <input type="number" id="plNAmt" step="0.01" placeholder="RM" inputmode="decimal" style="width:100px;text-align:right">
+        <input id="plNInst" placeholder="2/6" style="width:64px">
+        <select id="plNType"><option>Personal</option><option>Claim</option><option>Other</option></select>
+        <input id="plNRem" placeholder="Remark" style="flex:1;min-width:120px"><button id="plNAdd">+ Add line</button>
+      </div>
+      <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody id="plRows"></tbody></table></div>
+      <div class="status" id="plLinesSt"></div>
+    </section>
+  </div>
+
   <div id="v-claim" class="wrap" style="gap:16px" hidden>
     <section class="card">
       <div class="row"><h2 id="clmTitle">Claim account</h2><span class="spacer"></span><button id="clmRemove" class="clr">Remove claim section</button></div>
@@ -1328,7 +1387,7 @@ const cs=c=>CATSTYLE[c]||CATSTYLE.Other, ps=c=>PLANSTYLE[c]||PLANSTYLE.Other;
 const icon=([k,c])=>`<span class="ic" style="background:${c}1f;color:${c}">${svg(k,c)}</span>`;
 const incIcon=n=>/perform|kpi/i.test(n)?["star","#C98316"]:/bonus|incentive/i.test(n)?["gift","#B5487E"]:/divid|asb|asnb|unit|saham|share/i.test(n)?["sprout","#2C9C9C"]:["coins","#0E6B5C"];
 function buildTabs(){if(!CL.on&&S.tab==="claim")S.tab="check";
-  $("#tabs").innerHTML=[["check","list","Checklist"],["card","card","Credit card"],...(CL.on?[["claim","bank","Claim account"]]:[]),["future","coins","Future money"],["savings","piggy","Savings"],["yearly","cal","Yearly commitments"],["forecast","trend","Salary forecast"],["whatif","umbrella","What-if"],["health","pulse","Health check"]]
+  $("#tabs").innerHTML=[["check","list","Checklist"],["card","card","Credit card"],["bnpl","bag","Pay later"],...(CL.on?[["claim","bank","Claim account"]]:[]),["future","coins","Future money"],["savings","piggy","Savings"],["yearly","cal","Yearly commitments"],["forecast","trend","Salary forecast"],["whatif","umbrella","What-if"],["health","pulse","Health check"]]
   .map(([t,i,l])=>`<button role="tab" data-tab="${t}" aria-selected="${t===S.tab}">${svg(i)}${l}</button>`).join("")}
 buildTabs();
 
@@ -1407,8 +1466,9 @@ $("#copyBtn").onclick=async()=>{const name=$("#nameIn").value.trim()||"Me",b=$("
 
 /* ---------- tabs ---------- */
 function showTab(t){S.tab=t;ls.set("md.tab",t);$("#v-setup").hidden=true;$("#tabs").hidden=!S.id;$$("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
-  ["check","card","claim","future","savings","yearly","forecast","whatif","health"].forEach(v=>$("#v-"+v).hidden=v!==t||!S.id);
+  ["check","card","bnpl","claim","future","savings","yearly","forecast","whatif","health"].forEach(v=>$("#v-"+v).hidden=v!==t||!S.id);
   if(t==="claim"&&S.id){loadClaim().then(renderClaim).catch(e=>status($("#clmStatus"),errText(e),"err"));renderClaim()}
+  if(t==="bnpl"&&S.id){loadPL().then(renderPL).catch(e=>status($("#plStatus"),errText(e),"err"));renderPL()}
   if(t==="savings"&&S.id)loadSavings();
   if(t==="card"&&S.id&&!CD.loaded)loadCards();
   if(t==="future"&&S.id&&!F.loaded)loadFuture();
@@ -1528,7 +1588,7 @@ async function loadMonth(){
     syncClaimItem();
   }catch(e){status($("#clStatus"),errText(e),"err")}
 }
-function renderAll(){renderIncome();renderChecklist();renderCats();renderSpend();if(S.tab==="health")renderHealth()}
+function renderAll(){renderIncome();renderChecklist();renderCats();renderSpend();if(S.tab==="bnpl"&&PL.loaded)renderPL();if(S.tab==="health")renderHealth()}
 const liveItems=()=>M.items.filter(i=>!(M.cardOff&&isCC(i.name))&&!(!CL.on&&i.name===REFNAME));
 const otherTot=()=>Math.round(M.other.reduce((q,x)=>q+(+x.a||0),0)*100)/100;
 const incTot=()=>M.sal+otherTot()+(CL.on?M.claim:0);
@@ -1904,6 +1964,137 @@ async function setClaimOn(on){const was=CL.on;CL.on=on;buildTabs();$("#claimUse"
   if(!on&&S.tab==="claim")showTab("check");else $$("#tabs button").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===S.tab));
   renderIncome();renderChecklist();renderCats();if(S.tab==="health")renderHealth();if(on)await syncClaimItem()}
 
+/* ---------- Pay later (SPayLater, TikTok PayLater, Atome…) ---------- */
+const PTAB="Pay Later",PLTYPES=["Personal","Claim","Other"];
+const PL={loaded:false,provs:["SPayLater","TikTok PayLater"],cur:"SPayLater",lines:[],review:[],files:[],busy:false,all:false,ctl:null};
+const plType=t=>{t=String(t||"").toLowerCase();return /claim/.test(t)?"Claim":/other|ignore|refund/.test(t)?"Other":/personal/.test(t)?"Personal":""};
+const plGuess=(desc,amt)=>amt<0?"Other":CLAIM_RX.test(desc||"")?"Claim":"Personal";
+const plKey=l=>[l.prov,l.date,Math.round(l.amt*100),String(l.desc).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,18)].join("|");
+async function loadPL(force){if(PL.loaded&&!force)return;
+  if(!S.sheets.some(p=>p.title===PTAB)){
+    await call(SHEETS,"update_spreadsheet",{spreadsheetId:S.id,requests:[{addSheet:{properties:{title:PTAB,gridProperties:{rowCount:1000,columnCount:8}}}}]});await refreshMeta();
+    await put("A1:H3",[["Pay later",JSON.stringify(PL.provs),"","","","","",""],["Buy now pay later. One row per instalment. Cell B1 keeps your list of providers.","","","","","","",""],["Month","Provider","Due date","Item","Amount (RM)","Instalment","Type","Remark"]],PTAB)}
+  const [h,v]=await Promise.all([get("B1",PTAB).catch(()=>[]),get("A4:H1000",PTAB).catch(()=>[])]);
+  try{const a=JSON.parse(((h[0]||[])[0])||"[]");if(Array.isArray(a)&&a.length)PL.provs=a.map(String).filter(Boolean)}catch(e){}
+  PL.lines=[];(v||[]).forEach((r,i)=>{if(r&&(String(r[3]||"").trim()||r[4]!==""&&r[4]!=null))PL.lines.push({row:4+i,month:String(r[0]||""),prov:String(r[1]||""),date:String(r[2]||""),desc:String(r[3]||""),amt:num(r[4]),inst:String(r[5]||""),type:PLTYPES.includes(r[6])?r[6]:"Personal",rem:String(r[7]||"")})});
+  PL.lines.forEach(l=>{if(l.prov&&!PL.provs.includes(l.prov))PL.provs.push(l.prov)});
+  if(!PL.provs.includes(PL.cur))PL.cur=PL.provs[0]||"";PL.loaded=true}
+const plVals=l=>[l.month,l.prov,l.date?"'"+l.date:"",l.desc,l.amt,l.inst?"'"+l.inst:"",l.type,l.rem||""];
+const plNext=()=>Math.max(3,...PL.lines.map(x=>x.row))+1;
+async function plSaveLine(l){await put("A"+l.row+":H"+l.row,[plVals(l)],PTAB)}
+async function plSaveProvs(){await put("B1",[[JSON.stringify(PL.provs)]],PTAB)}
+const INST_RX=/^\(?\s*(\d{1,2})\s*(?:\/|of|dari)\s*(\d{1,2})\s*\)?$/i;
+function plParse(raw){raw=String(raw||"").replace(/\r/g,"");const out=[];
+  const js=raw.indexOf("["),je=raw.lastIndexOf("]");
+  if(js>=0&&je>js){try{const a=JSON.parse(raw.slice(js,je+1));if(Array.isArray(a)){a.forEach(r=>{if(!r)return;const amt=typeof r.amount==="number"?r.amount:pAmt(String(r.amount==null?"":r.amount));const desc=r.desc||r.item||r.merchant||"";
+      if(desc&&amt!=null)out.push({date:pDate(r.date)||(/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:""),desc:String(desc),amt,inst:String(r.inst||r.instalment||""),t:plType(r.type||r.guess)})});if(out.length)return out}}catch(e){}}
+  for(let line of raw.split("\n")){line=line.replace(/\*\*/g,"").trim();if(!line||/^[|:\-\s]+$/.test(line))continue;
+    const cells=line.includes("|")?line.split("|").map(x=>x.trim()):line.includes("\t")?line.split("\t").map(x=>x.trim()):null;
+    if(cells&&cells.filter(Boolean).length>=2){let di=-1,ai=-1,ii=-1,ti=-1;
+      cells.forEach((c,k)=>{if(di<0&&c&&!INST_RX.test(c)&&DATE_RX.test(c)&&pDate(c.match(DATE_RX)[1]))di=k});
+      const ins=cells.map((c,k)=>INST_RX.test(c)?k:-1).filter(k=>k>=0);if(di<0&&ins.length>=2)di=ins.shift();ii=ins.find(k=>k!==di);if(ii==null)ii=-1;
+      for(let k=cells.length-1;k>=0;k--){if(k!==di&&k!==ii&&cells[k]&&pAmt(cells[k])!=null){ai=k;break}}
+      if(ai<0)continue;
+      cells.forEach((c,k)=>{if(ti<0&&![di,ai,ii].includes(k)&&/^(personal|claim|other)$/i.test(c))ti=k});
+      const rest=cells.map((c,k)=>[c,k]).filter(([c,k])=>c&&![di,ai,ii,ti].includes(k)).sort((a,b)=>b[0].length-a[0].length);
+      const desc=(rest[0]||[""])[0],rem=rest.length>1?rest.slice(1).map(x=>x[0]).join(" "):"";
+      if(!desc||/^(date|tarikh|item|total|jumlah)$/i.test(desc))continue;
+      let dt="";if(di>=0){const c=cells[di];dt=INST_RX.test(c)?pDate(c):pDate(c.match(DATE_RX)[1])}
+      out.push({date:dt,desc,amt:pAmt(cells[ai]),inst:ii>=0?cells[ii].replace(/[()\s]/g,"").replace(/of|dari/i,"/"):"",t:ti>=0?plType(cells[ti]):"",rem:/^(personal|claim|other)$/i.test(rem)?"":rem})}
+    else{const r=parsePaste(line)[0];if(r){const im=r.desc.match(/\(?\b(\d{1,2})\s*\/\s*(\d{1,2})\)?\s*$/);out.push({date:r.date,desc:im?r.desc.slice(0,im.index).trim():r.desc,amt:r.amount,inst:im?im[1]+"/"+im[2]:"",t:r.t==="Ignore"?"Other":r.t==="In my list"?"":r.t})}}}
+  return out}
+const PL_ASK=`Read these buy now pay later screenshots (SPayLater, TikTok PayLater, Atome, Grab PayLater and so on) and list every instalment or bill amount.
+Reply with one line per item in exactly this format, no other text:
+DD/MM/YYYY | ITEM | AMOUNT | INSTALMENT
+- DD/MM/YYYY is the due date (or the order date if there is no due date).
+- ITEM is the shop or product name as shown.
+- AMOUNT is this instalment in RM with 2 decimals, not the full price. Add CR after refunds.
+- INSTALMENT like 2/6 if shown, otherwise leave it empty.
+- If only a total bill is shown, give one line for the total.
+- Skip the credit limit, vouchers and ads.`;
+function plPrompt(prov){return `You are reading screenshots from a Malaysian buy now pay later app${prov?" ("+prov+")":""}, for example SPayLater, TikTok PayLater, Atome or Grab PayLater. List every instalment or bill amount shown.
+Reply with only a JSON array. Each item:
+{"date":"YYYY-MM-DD","desc":"shop or product as shown","amount":number,"inst":"2/6 or empty","guess":"personal|claim|other"}
+Rules:
+- date is the due date; if there is none, the order date. Dates without a year: assume ${(S.month||"").split(" ")[1]||new Date().getFullYear()}.
+- amount is this instalment in RM, not the full price. Refunds are negative.
+- If only a total bill is shown with no breakdown, return one item for the total.
+- Skip the credit limit, available limit, vouchers, ads, and totals that repeat lines you already listed.
+- "claim" = a work expense claimed back from the employer (${hints||"fuel, toll, parking, work phone bill, hotel, outstation meals"}). "other" = refunds, late fees or anything unclear. Otherwise "personal".`}
+function plFiles(list){for(const f of list)PL.files.push(f);$("#plFiles").innerHTML=PL.files.map((f,i)=>`<span>${esc(f.name||"photo")} <button data-plfrm="${i}" style="padding:0 6px;border:0" aria-label="Remove">×</button></span>`).join("");plBtns()}
+function plBtns(){$("#plRead").disabled=!PL.files.length||PL.busy||!S.month;$("#plStop").hidden=!PL.busy;$("#plRead").textContent="Read with "+(window.mwAI?aiName():"AI")}
+$("#plFile").onchange=e=>{plFiles(e.target.files);e.target.value=""};$("#plCam").onchange=e=>{plFiles(e.target.files);e.target.value=""};
+{const d=$("#plDrop");d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});d.addEventListener("dragleave",()=>d.classList.remove("over"));d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");plFiles([...e.dataTransfer.files].filter(f=>(f.type||"").startsWith("image/")))})}
+document.addEventListener("paste",e=>{if(S.tab!=="bnpl"||e.target.id==="plIn")return;const fs=[...(e.clipboardData?.files||[])].filter(f=>(f.type||"").startsWith("image/"));if(fs.length)plFiles(fs)});
+function plReview(rows){const have=new Set(PL.lines.map(plKey));
+  PL.review=rows.map((r,i)=>{const x={i,prov:PL.cur,date:r.date||"",desc:String(r.desc).slice(0,120),amt:Math.round(r.amt*100)/100,inst:r.inst||"",type:r.t||plGuess(r.desc,r.amt),rem:r.rem||"",skip:false};x.dup=have.has(plKey(x));return x});
+  renderPLReview();if(PL.review.length)$("#plRevBox").scrollIntoView({behavior:"smooth",block:"start"})}
+const plTypeSel=(v,attr)=>`<select ${attr} aria-label="Type">${PLTYPES.map(t=>`<option${t===v?" selected":""}>${t}</option>`).join("")}</select>`;
+const plItem=l=>`${esc(l.desc)}<div class="ai">${esc(l.prov)}${l.inst?` · instalment ${esc(l.inst)}`:""}${l.dup?" · already saved":""}</div>`;
+function renderPLReview(){const box=$("#plRevBox");box.hidden=!PL.review.length;if(!PL.review.length)return;
+  const n=PL.review.filter(r=>!r.dup&&!r.skip).length,d=PL.review.filter(r=>r.dup).length;
+  $("#plRevSub").textContent=`${n} new line${n===1?"":"s"} for ${PL.cur} · ${S.month}${d?`, ${d} already saved (skipped)`:""}. Change the type and add a remark where needed.`;
+  $("#plRevRows").innerHTML=PL.review.map(r=>`<tr${r.dup||r.skip?' style="opacity:.45"':""}><td class="c-d num">${esc(r.date)}</td><td class="c-i">${plItem(r)}</td><td class="c-r r num">${r.amt.toFixed(2)}</td><td class="c-t">${plTypeSel(r.type,`data-plrt="${r.i}"`)}</td><td class="c-m"><input class="plrem" data-plrr="${r.i}" value="${esc(r.rem)}" placeholder="Remark"></td><td class="c-x"><button class="pen" data-plrs="${r.i}" aria-label="Skip this line" title="Skip">×</button></td></tr>`).join("");
+  const sum=PL.review.filter(r=>!r.dup&&!r.skip).reduce((s,r)=>s+r.amt,0);
+  $("#plSaveRev").textContent=`Save ${n} line${n===1?"":"s"} · ${RM(sum)}`}
+function renderPL(){if(!S.month)return;
+  const mine=PL.lines.filter(l=>PL.all||l.month===S.month),tot=t=>mine.filter(l=>!t||l.type===t).reduce((s,l)=>s+l.amt,0);
+  $("#plTitle").textContent="Pay later · "+(PL.all?"all months":S.month);$("#plAllBtn").textContent=PL.all?"Show this month only":"Show all months";
+  $("#plChips").innerHTML=PL.provs.map(p=>{const s=mine.filter(l=>l.prov===p).reduce((a,l)=>a+l.amt,0);return `<button class="plchip" data-plp="${esc(p)}" aria-pressed="${p===PL.cur}"><b>${esc(p)}</b><small class="num">${RM(s)}</small></button>`}).join("");
+  $("#plDelProv").textContent=PL.cur?"Remove "+PL.cur:"";$("#plDelProv").hidden=!PL.cur;
+  $("#plTot").innerHTML=`<div class="kv big"><span>Total ${PL.all?"":"due in "+esc(S.month)}</span><b>${RM(tot())}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(tot("Personal"))}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(tot("Claim"))}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Other</span><b>${RM(tot("Other"))}</b></div>`;
+  $("#plUpTitle").textContent=PL.cur?`Add ${PL.cur} screenshots · ${S.month}`:"Add a provider first";
+  $("#plLinesTitle").textContent="Lines · "+(PL.all?"all months":S.month);
+  const sorted=[...mine].sort((a,b)=>(a.month!==b.month?keyOf(a.month)-keyOf(b.month):0)||a.prov.localeCompare(b.prov)||(a.date||"").localeCompare(b.date||"")||a.row-b.row);
+  $("#plRows").innerHTML=sorted.map(l=>`<tr><td class="c-d num">${esc(l.date)}${PL.all?`<div class="ai">${esc(l.month)}</div>`:""}</td><td class="c-i">${plItem(l)}</td><td class="c-r r num">${l.amt.toFixed(2)}</td><td class="c-t">${plTypeSel(l.type,`data-plt="${l.row}" style="border-left:4px solid ${l.type==="Other"?TCOL.Ignore:TCOL[l.type]}"`)}</td><td class="c-m"><input class="plrem" data-plrem="${l.row}" value="${esc(l.rem)}" placeholder="Remark"></td><td class="c-x"><button class="pen" data-pldel="${l.row}" aria-label="Delete line" title="Delete">×</button></td></tr>`).join("")||`<tr><td colspan="6" class="sub">No pay later lines for ${PL.all?"any month":esc(S.month)} yet. Upload screenshots, paste a list, or add a line above.</td></tr>`;
+  plBtns()}
+$("#plRead").onclick=async()=>{const st=t=>status($("#plReadSt"),t);if(!S.sample){st("The AI reader isn't ready on this page yet. Use Or paste a list instead.");$("#plReadSt").classList.add("err");return}
+  PL.busy=true;plBtns();PL.ctl=new AbortController();
+  try{const imgs=[];for(const f of PL.files)imgs.push(await shrink(f));const found=[];
+    for(let i=0;i<imgs.length;i+=4){st(`${aiName()} is reading screenshot${imgs.length>1?"s "+(i+1)+"–"+Math.min(imgs.length,i+4)+" of "+imgs.length:""}. Usually 20 to 60 seconds…`);
+      const res=await S.sample.json(plPrompt(PL.cur),{images:imgs.slice(i,i+4),signal:PL.ctl.signal,cache:false,note:st});
+      if(Array.isArray(res))res.forEach(r=>{if(r&&r.desc!=null&&isFinite(+r.amount))found.push({date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:"",desc:String(r.desc),amt:+r.amount,inst:String(r.inst||""),t:plType(r.guess)})})}
+    PL.files=[];plFiles([]);plReview(found);st(found.length?`${found.length} line${found.length>1?"s":""} found. Check them below.`:aiName()+" found nothing to list in those screenshots.")}
+  catch(e){st(({cancelled:"Stopped.",no_key:"First add your Gemini or Claude key: Credit card tab → ⬆ Upload statement → key box. The same key works here.",bad_key:"The AI key wasn't accepted. Change it in Credit card → ⬆ Upload statement.",rate_limited:"Too many requests. Wait a minute and try again.",no_credit:"Your Anthropic account has no credit left. Use Or paste a list instead.",invalid_json:"The answer couldn't be read as a list. Try again, or use Or paste a list."})[e&&e.code]||(e&&e.message)||"Couldn't read the screenshots.");$("#plReadSt").classList.add("err")}
+  PL.busy=false;plBtns()};
+$("#plStop").onclick=()=>PL.ctl&&PL.ctl.abort();
+document.addEventListener("change",async e=>{const t=e.target;
+  if(t.dataset.plrt!=null){PL.review[+t.dataset.plrt].type=t.value;return}
+  if(t.dataset.plrr!=null){PL.review[+t.dataset.plrr].rem=t.value.trim();return}
+  if(t.dataset.plt!=null||t.dataset.plrem!=null){const l=PL.lines.find(x=>x.row===+(t.dataset.plt||t.dataset.plrem));if(!l)return;const old={...l};
+    if(t.dataset.plt!=null)l.type=t.value;else l.rem=t.value.trim();if(t.dataset.plt!=null)renderPL();
+    try{await plSaveLine(l);status($("#plLinesSt"),"Saved.","ok")}catch(err){Object.assign(l,old);renderPL();status($("#plLinesSt"),"Not saved: "+errText(err),"err")}}});
+document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!b.closest("#v-bnpl"))return;
+  if(b.dataset.plp!=null){PL.cur=b.dataset.plp;renderPL();return}
+  if(b.dataset.plfrm!=null){PL.files.splice(+b.dataset.plfrm,1);plFiles([]);return}
+  if(b.dataset.plrs!=null){const r=PL.review[+b.dataset.plrs];r.skip=!r.skip;renderPLReview();return}
+  if(b.dataset.pldel!=null){const l=PL.lines.find(x=>x.row===+b.dataset.pldel);if(!l)return;
+    if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Sure?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="×"}},3000);return}
+    try{await put("A"+l.row+":H"+l.row,[["","","","","","","",""]],PTAB);PL.lines=PL.lines.filter(x=>x!==l);renderPL();status($("#plLinesSt"),"Deleted.","ok")}catch(err){status($("#plLinesSt"),"Not deleted: "+errText(err),"err")}return}
+  const st=$("#plStatus");
+  if(b.id==="plAllBtn"){PL.all=!PL.all;renderPL();return}
+  if(b.id==="plAddProv"){const n=$("#plNewProv").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){status(st,"Type a name first, e.g. Atome.","err");return}
+    if(PL.provs.some(p=>p.toLowerCase()===n.toLowerCase())){PL.cur=PL.provs.find(p=>p.toLowerCase()===n.toLowerCase());renderPL();return}
+    PL.provs.push(n);PL.cur=n;$("#plNewProv").value="";renderPL();try{await loadPL();await plSaveProvs();status(st,n+" added.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
+  if(b.id==="plDelProv"){const n=PL.cur;if(!n)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to remove "+n;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;renderPL()}},4000);return}
+    delete b.dataset.armed;const has=PL.lines.some(l=>l.prov===n);if(has){status(st,`${n} still has saved lines. Delete its lines first, then remove it.`,"err");renderPL();return}
+    PL.provs=PL.provs.filter(p=>p!==n);PL.cur=PL.provs[0]||"";renderPL();try{await plSaveProvs();status(st,n+" removed.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
+  if(b.id==="plAsk"){try{await navigator.clipboard.writeText(PL_ASK);$("#plAskSt").textContent="Copied. Paste it in the Claude or Gemini app with your screenshots."}catch(_){$("#plIn").value=PL_ASK;$("#plIn").select();$("#plAskSt").textContent="Copy the text in the box (it is selected), then clear the box."}return}
+  if(b.id==="plClr"){$("#plIn").value="";status($("#plGoSt"),"");return}
+  if(b.id==="plGo"){const rows=plParse($("#plIn").value);if(!rows.length){status($("#plGoSt"),"No lines found. Each line needs an item and an amount like 45.00.","err");return}
+    if(!PL.cur){status($("#plGoSt"),"Add a provider first.","err");return}
+    plReview(rows);status($("#plGoSt"),`${rows.length} line${rows.length===1?"":"s"} read. Check them below.`,"ok");return}
+  if(b.id==="plCancelRev"){PL.review=[];renderPLReview();return}
+  if(b.id==="plSaveRev"){const s2=$("#plRevSt"),todo=PL.review.filter(r=>!r.dup&&!r.skip);if(!todo.length){status(s2,"Nothing new to save.","err");return}
+    b.disabled=true;status(s2,"Saving to "+S.month+"…");
+    try{await loadPL();const start=plNext(),ls2=todo.map((r,k)=>({row:start+k,month:S.month,prov:r.prov,date:r.date,desc:r.desc,amt:r.amt,inst:r.inst,type:r.type,rem:r.rem}));
+      await put("A"+start+":H"+(start+ls2.length-1),ls2.map(plVals),PTAB);PL.lines.push(...ls2);PL.review=[];renderPLReview();renderPL();
+      status(st,`${ls2.length} line${ls2.length===1?"":"s"} saved to ${ls2[0].prov} · ${S.month}.`,"ok");status(s2,"");status($("#plGoSt"),"");$("#plIn").value="";$("#v-bnpl").scrollIntoView({behavior:"smooth",block:"start"})}
+    catch(err){status(s2,"Not saved: "+errText(err),"err")}b.disabled=false;return}
+  if(b.id==="plNAdd"){const s3=$("#plLinesSt"),amt=Math.round(num($("#plNAmt").value)*100)/100,desc=$("#plNDesc").value.trim();
+    if(!PL.cur){status(s3,"Add a provider first.","err");return}if(!desc||!amt){status(s3,"Enter the item and the amount.","err");return}
+    try{await loadPL();const l={row:plNext(),month:S.month,prov:PL.cur,date:$("#plNDate").value||"",desc,amt,inst:$("#plNInst").value.trim(),type:$("#plNType").value,rem:$("#plNRem").value.trim()};
+      await plSaveLine(l);PL.lines.push(l);["#plNDesc","#plNAmt","#plNInst","#plNRem"].forEach(s=>$(s).value="");renderPL();status(s3,"Added to "+l.prov+".","ok")}catch(err){status(s3,"Not saved: "+errText(err),"err")}return}});
 /* ---------- salary forecast: a different raise % for every year, with a chart ---------- */
 const FC={loaded:false,start:0,n:10,base:0,def:3,pct:{}};
 async function loadForecast(){if(FC.loaded)return;
@@ -3029,9 +3220,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-07.10 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.1 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-07.10";
+window.MW_BUILD="2026-12-13.1";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
