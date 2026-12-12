@@ -294,10 +294,10 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
 .sd{display:grid;justify-items:center;gap:3px;font-size:10.5px;color:var(--muted);min-width:30px;text-align:center;line-height:1.1}
 .sd i{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--surface)}
 .sd.ok i{background:var(--good);border-color:var(--good)}
-.plchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 10px}
+.plbname{font-family:var(--f-display);font-weight:700;font-size:22px;padding:6px 8px;min-width:0;overflow-wrap:anywhere}
 .plchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 14px;border-radius:14px;min-width:120px;text-align:left}
 .plchip small{font-size:12.5px;opacity:.75}.plchip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.pltot{display:grid;gap:4px;margin:12px 0 6px;max-width:460px}.pltab input.plrem{min-width:150px;width:100%}.pltab select{min-width:104px}
+.pltab td.c-d{white-space:nowrap}.pltab input.plrem{min-width:110px;width:100%}.pltab select{min-width:104px}
 #v-bnpl .pastebox{margin-top:12px}#v-bnpl .pastebox summary{cursor:pointer;font-weight:600}#v-bnpl textarea{width:100%;margin:8px 0;font-family:inherit}
 @media (max-width:640px){.pltab thead{display:none}.pltab table,.pltab tbody{display:block;width:100%}.tablewrap.pltab{overflow:visible}
  .pltab tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;gap:6px 10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:center}
@@ -1126,15 +1126,16 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
   <div id="v-bnpl" class="wrap" style="gap:16px" hidden>
     <section class="card">
       <div class="row"><h2 id="plTitle">Pay later</h2><span class="spacer"></span><button id="plAllBtn">Show all months</button></div>
-      <div class="sub">SPayLater, TikTok PayLater, Atome and others. Upload screenshots or paste a list, then mark each line Personal, Claim or Other and add a remark.</div>
-      <div class="plchips" id="plChips"></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap"><input id="plNewProv" placeholder="Add another, e.g. Atome" style="flex:1;min-width:160px;max-width:280px"><button id="plAddProv">+ Add</button><span class="spacer"></span><button id="plDelProv" class="clr"></button></div>
-      <div class="pltot" id="plTot"></div>
+      <div class="sub">SPayLater, TikTok PayLater, Atome and others. Each one has its own box below, like your cards. Add screenshots or paste a list, then mark each line Personal, Claim or Other.</div>
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><input id="plNewProv" placeholder="Add another, e.g. Atome" style="flex:1;min-width:160px;max-width:280px"><button id="plAddProv">+ Add pay later</button></div>
       <div class="note">Not added to your checklist. If you pay these with a credit card, that card already counts them, so adding them here too would count them twice.</div>
       <div class="status" id="plStatus"></div>
     </section>
-    <section class="card">
-      <h2 style="font-size:19px" id="plUpTitle">Add screenshots</h2>
+    <section class="card"><h2 style="font-size:19px">Personal vs claim by pay later</h2><div id="plBars" style="margin-top:12px"></div></section>
+    <div id="plBlocks" style="display:grid;gap:16px"></div>
+    <div id="plHold" hidden>
+      <div id="plUpBox">
+        <div class="row"><h3 id="plUpTitle" style="margin:0;font-size:17px">Add screenshots</h3><span class="spacer"></span><button id="plUpClose">Close</button></div>
       <div class="sub">Take screenshots of the bill or instalment page in the app. The AI lists each amount, then you check it.</div>
       <div class="drop" id="plDrop">
         <div style="font-weight:600">Drop screenshots here, or</div>
@@ -1158,25 +1159,14 @@ button.clr{color:#BF3B26;border-color:#E3B5AB}
         <textarea id="plIn" rows="6" placeholder="Paste the list here, for example:&#10;10/12/2026 | Shopee - Xiaomi Redmi Note | 89.90 | 2/6&#10;10/12/2026 | TikTok Shop - baju raya | 45.00 | 1/3"></textarea>
         <div class="row"><button class="primary" id="plGo">Use this list</button><button id="plClr">Clear</button><span class="status" id="plGoSt"></span></div>
       </details>
-    </section>
-    <section class="card" id="plRevBox" hidden>
-      <h2 style="font-size:19px">Check and save</h2>
-      <div class="sub" id="plRevSub"></div>
-      <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody id="plRevRows"></tbody></table></div>
-      <div class="row"><button class="primary" id="plSaveRev">Save lines</button><button id="plCancelRev">Cancel</button><span class="status" id="plRevSt"></span></div>
-    </section>
-    <section class="card">
-      <h2 style="font-size:19px" id="plLinesTitle">Lines</h2>
-      <div class="row" style="flex-wrap:wrap;gap:8px">
-        <input type="date" id="plNDate" style="width:auto"><input id="plNDesc" placeholder="Item" style="flex:1;min-width:140px">
-        <input type="number" id="plNAmt" step="0.01" placeholder="RM" inputmode="decimal" style="width:100px;text-align:right">
-        <input id="plNInst" placeholder="2/6" style="width:64px">
-        <select id="plNType"><option>Personal</option><option>Claim</option><option>Other</option></select>
-        <input id="plNRem" placeholder="Remark" style="flex:1;min-width:120px"><button id="plNAdd">+ Add line</button>
+      <div id="plRevBox" hidden style="margin-top:14px">
+          <h3 style="margin:0 0 4px;font-size:17px">Check and save</h3>
+          <div class="sub" id="plRevSub"></div>
+          <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody id="plRevRows"></tbody></table></div>
+          <div class="row"><button class="primary" id="plSaveRev">Save lines</button><button id="plCancelRev">Cancel</button><span class="status" id="plRevSt"></span></div>
+        </div>
       </div>
-      <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody id="plRows"></tbody></table></div>
-      <div class="status" id="plLinesSt"></div>
-    </section>
+    </div>
   </div>
 
   <div id="v-claim" class="wrap" style="gap:16px" hidden>
@@ -1978,7 +1968,7 @@ async function setClaimOn(on){const was=CL.on;CL.on=on;buildTabs();$("#claimUse"
 
 /* ---------- Pay later (SPayLater, TikTok PayLater, Atome…) ---------- */
 const PTAB="Pay Later",PLTYPES=["Personal","Claim","Other"];
-const PL={loaded:false,provs:["SPayLater","TikTok PayLater"],cur:"SPayLater",lines:[],review:[],files:[],busy:false,all:false,ctl:null};
+const PL={loaded:false,provs:["SPayLater","TikTok PayLater"],up:null,addFor:null,lines:[],review:[],files:[],busy:false,all:false,ctl:null};
 const plType=t=>{t=String(t||"").toLowerCase();return /claim/.test(t)?"Claim":/other|ignore|refund/.test(t)?"Other":/personal/.test(t)?"Personal":""};
 const plGuess=(desc,amt)=>amt<0?"Other":CLAIM_RX.test(desc||"")?"Claim":"Personal";
 const plKey=l=>[l.prov,l.date,Math.round(l.amt*100),String(l.desc).toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,18)].join("|");
@@ -1990,7 +1980,7 @@ async function loadPL(force){if(PL.loaded&&!force)return;
   try{const a=JSON.parse(((h[0]||[])[0])||"[]");if(Array.isArray(a)&&a.length)PL.provs=a.map(String).filter(Boolean)}catch(e){}
   PL.lines=[];(v||[]).forEach((r,i)=>{if(r&&(String(r[3]||"").trim()||r[4]!==""&&r[4]!=null))PL.lines.push({row:4+i,month:String(r[0]||""),prov:String(r[1]||""),date:String(r[2]||""),desc:String(r[3]||""),amt:num(r[4]),inst:String(r[5]||""),type:PLTYPES.includes(r[6])?r[6]:"Personal",rem:String(r[7]||"")})});
   PL.lines.forEach(l=>{if(l.prov&&!PL.provs.includes(l.prov))PL.provs.push(l.prov)});
-  if(!PL.provs.includes(PL.cur))PL.cur=PL.provs[0]||"";PL.loaded=true}
+  PL.loaded=true}
 const plVals=l=>[l.month,l.prov,l.date?"'"+l.date:"",l.desc,l.amt,l.inst?"'"+l.inst:"",l.type,l.rem||""];
 const plNext=()=>Math.max(3,...PL.lines.map(x=>x.row))+1;
 async function plSaveLine(l){await put("A"+l.row+":H"+l.row,[plVals(l)],PTAB)}
@@ -2040,32 +2030,49 @@ $("#plFile").onchange=e=>{plFiles(e.target.files);e.target.value=""};$("#plCam")
 {const d=$("#plDrop");d.addEventListener("dragover",e=>{e.preventDefault();d.classList.add("over")});d.addEventListener("dragleave",()=>d.classList.remove("over"));d.addEventListener("drop",e=>{e.preventDefault();d.classList.remove("over");plFiles([...e.dataTransfer.files].filter(f=>(f.type||"").startsWith("image/")))})}
 document.addEventListener("paste",e=>{if(S.tab!=="bnpl"||e.target.id==="plIn")return;const fs=[...(e.clipboardData?.files||[])].filter(f=>(f.type||"").startsWith("image/"));if(fs.length)plFiles(fs)});
 function plReview(rows){const have=new Set(PL.lines.map(plKey));
-  PL.review=rows.map((r,i)=>{const x={i,prov:PL.cur,date:r.date||"",desc:String(r.desc).slice(0,120),amt:Math.round(r.amt*100)/100,inst:r.inst||"",type:r.t||plGuess(r.desc,r.amt),rem:r.rem||"",skip:false};x.dup=have.has(plKey(x));return x});
+  PL.review=rows.map((r,i)=>{const x={i,prov:PL.up,date:r.date||"",desc:String(r.desc).slice(0,120),amt:Math.round(r.amt*100)/100,inst:r.inst||"",type:r.t||plGuess(r.desc,r.amt),rem:r.rem||"",skip:false};x.dup=have.has(plKey(x));return x});
   renderPLReview();if(PL.review.length)$("#plRevBox").scrollIntoView({behavior:"smooth",block:"start"})}
 const plTypeSel=(v,attr)=>`<select ${attr} aria-label="Type">${PLTYPES.map(t=>`<option${t===v?" selected":""}>${t}</option>`).join("")}</select>`;
 const plItem=l=>`${esc(l.desc)}<div class="ai">${esc(l.prov)}${l.inst?` · instalment ${esc(l.inst)}`:""}${l.dup?" · already saved":""}</div>`;
 function renderPLReview(){const box=$("#plRevBox");box.hidden=!PL.review.length;if(!PL.review.length)return;
   const n=PL.review.filter(r=>!r.dup&&!r.skip).length,d=PL.review.filter(r=>r.dup).length;
-  $("#plRevSub").textContent=`${n} new line${n===1?"":"s"} for ${PL.cur} · ${S.month}${d?`, ${d} already saved (skipped)`:""}. Change the type and add a remark where needed.`;
+  $("#plRevSub").textContent=`${n} new line${n===1?"":"s"} for ${PL.up} · ${S.month}${d?`, ${d} already saved (skipped)`:""}. Change the type and add a remark where needed.`;
   $("#plRevRows").innerHTML=PL.review.map(r=>`<tr${r.dup||r.skip?' style="opacity:.45"':""}><td class="c-d num">${esc(r.date)}</td><td class="c-i">${plItem(r)}</td><td class="c-r r num">${r.amt.toFixed(2)}</td><td class="c-t">${plTypeSel(r.type,`data-plrt="${r.i}"`)}</td><td class="c-m"><input class="plrem" data-plrr="${r.i}" value="${esc(r.rem)}" placeholder="Remark"></td><td class="c-x"><button class="pen" data-plrs="${r.i}" aria-label="Skip this line" title="Skip">×</button></td></tr>`).join("");
   const sum=PL.review.filter(r=>!r.dup&&!r.skip).reduce((s,r)=>s+r.amt,0);
   $("#plSaveRev").textContent=`Save ${n} line${n===1?"":"s"} · ${RM(sum)}`}
-function renderPL(){if(!S.month)return;
-  const mine=PL.lines.filter(l=>PL.all||l.month===S.month),tot=t=>mine.filter(l=>!t||l.type===t).reduce((s,l)=>s+l.amt,0);
+const PLCOL=(p,i)=>/spay|shopee/i.test(p)?"#EE4D2D":/tiktok/i.test(p)?"#FE2C55":/atome/i.test(p)?"#B8A100":/grab/i.test(p)?"#00B14F":/boost/i.test(p)?"#E4002B":POTCOL[(i+2)%POTCOL.length];
+const plMine=()=>PL.lines.filter(l=>PL.all||l.month===S.month);
+function plTot(p){const L=plMine().filter(l=>l.prov===p),t={Personal:0,Claim:0,Other:0};L.forEach(l=>{t[PLTYPES.includes(l.type)?l.type:"Other"]+=l.amt});return{L,t,all:t.Personal+t.Claim+t.Other}}
+function plBars(){const ps=PL.provs.filter(p=>plTot(p).L.length);if(!ps.length)return `<div class="sub">Add screenshots or a list to a pay later box below to see personal and claim here.</div>`;
+  const mx=Math.max(1,...ps.map(p=>{const t=plTot(p).t;return Math.max(t.Personal,t.Claim,t.Other)})),tp=ps.reduce((s,p)=>s+plTot(p).t.Personal,0),tc=ps.reduce((s,p)=>s+plTot(p).t.Claim,0),to=ps.reduce((s,p)=>s+plTot(p).t.Other,0);
+  const bar=(lab,v,c)=>`<div class="cb"><span>${lab}</span><i style="width:${Math.max(0,v)/mx*100}%;background:${c}"></i><em class="num">${RM(v)}</em></div>`;
+  return ps.map(p=>{const t=plTot(p).t;return `<div class="cbar"><b>${esc(p)}</b>${bar("Personal",t.Personal,TCOL.Personal)}${bar("Claim",t.Claim,TCOL.Claim)}${t.Other?bar("Other",t.Other,TCOL.Ignore):""}</div>`}).join("")+
+   `<div class="ctot"><div><span>Total personal</span><b>${RM(tp)}</b></div><div><span>Total claim to submit</span><b>${RM(tc)}</b></div><div><span>Claim share</span><b>${tp+tc?Math.round(tc/(tp+tc)*100):0}%</b></div><div><span>Total due${PL.all?"":" in "+esc(S.month)}</span><b>${RM(tp+tc+to)}</b></div></div>`}
+function plBlock(p,i){const{L,t,all}=plTot(p),col=PLCOL(p,i),segs=Object.entries(t).filter(([k,v])=>v>0).map(([k,v])=>({k,v,c:k==="Other"?TCOL.Ignore:TCOL[k]}));
+  const sorted=[...L].sort((a,b)=>(a.month!==b.month?keyOf(a.month)-keyOf(b.month):0)||(a.date||"").localeCompare(b.date||"")||a.row-b.row);
+  const rows=sorted.map(l=>`<tr><td class="c-d num">${esc(l.date)}${PL.all?`<div class="ai">${esc(l.month)}</div>`:""}</td><td class="c-i">${esc(l.desc)}${l.inst?`<div class="ai">instalment ${esc(l.inst)}</div>`:""}</td><td class="c-r r num">${l.amt.toFixed(2)}</td><td class="c-t">${plTypeSel(l.type,`data-plt="${l.row}" style="border-left:4px solid ${l.type==="Other"?TCOL.Ignore:TCOL[l.type]}"`)}</td><td class="c-m"><input class="plrem" data-plrem="${l.row}" value="${esc(l.rem)}" placeholder="Remark"></td><td class="c-x"><button class="pen" data-pldel="${l.row}" aria-label="Delete line" title="Delete">×</button></td></tr>`).join("");
+  const ed=PL.addFor===p?`<tr class="pled"><td colspan="6"><div class="row" style="flex-wrap:wrap;gap:8px"><input type="date" id="plNDate" style="width:auto"><input id="plNDesc" placeholder="Item" style="flex:1;min-width:140px"><input type="number" id="plNAmt" step="0.01" placeholder="RM" inputmode="decimal" style="width:100px;text-align:right"><input id="plNInst" placeholder="2/6" style="width:64px"><select id="plNType"><option>Personal</option><option>Claim</option><option>Other</option></select><input id="plNRem" placeholder="Remark" style="flex:1;min-width:120px"><button class="primary" id="plNAdd">Save line</button><button id="plNCancel">Cancel</button></div></td></tr>`:"";
+  return `<section class="card pot" style="--pc:${col}" data-plb="${esc(p)}">
+   <div class="pothead"><span class="picon">${icon(["bag",col])}</span><div class="plbname">${esc(p)}</div><button class="yrm" data-pldelp="${esc(p)}">Remove</button></div>
+   <div class="cupslot" data-plslot="${esc(p)}"></div>
+   <div class="potbody"><div class="plist">
+     <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody>${rows||(ed?"":`<tr><td colspan="6" class="sub">No ${esc(p)} lines for ${PL.all?"any month":esc(S.month)} yet.</td></tr>`)}${ed}</tbody></table></div>
+     <div class="row"><button data-pladd="${esc(p)}">+ Add line</button><button data-plup="${esc(p)}" class="${PL.up===p?"primary":""}">${PL.up===p?"Adding to "+esc(p)+"…":"📸 Add screenshots or paste a list"}</button></div>
+     <div class="pfoot"><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(t.Personal)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(t.Claim)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Other</span><b>${RM(t.Other)}</b></div>
+       <div class="kv big"><span>Total ${esc(p)} (${L.length} line${L.length===1?"":"s"})</span><b>${RM(all)}</b></div></div></div>
+     <div class="pchart">${donutSVG(segs,RM0(all),p)}<div class="legend">${segs.map(x=>`<div><i style="background:${x.c}"></i><span>${esc(x.k)}</span><span class="num">${all>0?(x.v/all*100).toFixed(0):0}%</span></div>`).join("")}</div></div></div></section>`}
+function renderPL(){if(!S.month)return;const box=$("#plUpBox");$("#plHold").appendChild(box);
+  if(PL.up&&!PL.provs.includes(PL.up))PL.up=null;if(PL.addFor&&!PL.provs.includes(PL.addFor))PL.addFor=null;
   $("#plTitle").textContent="Pay later · "+(PL.all?"all months":S.month);$("#plAllBtn").textContent=PL.all?"Show this month only":"Show all months";
-  $("#plChips").innerHTML=PL.provs.map(p=>{const s=mine.filter(l=>l.prov===p).reduce((a,l)=>a+l.amt,0);return `<button class="plchip" data-plp="${esc(p)}" aria-pressed="${p===PL.cur}"><b>${esc(p)}</b><small class="num">${RM(s)}</small></button>`}).join("");
-  $("#plDelProv").textContent=PL.cur?"Remove "+PL.cur:"";$("#plDelProv").hidden=!PL.cur;
-  $("#plTot").innerHTML=`<div class="kv big"><span>Total ${PL.all?"":"due in "+esc(S.month)}</span><b>${RM(tot())}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(tot("Personal"))}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(tot("Claim"))}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Other</span><b>${RM(tot("Other"))}</b></div>`;
-  $("#plUpTitle").textContent=PL.cur?`Add ${PL.cur} screenshots · ${S.month}`:"Add a provider first";
-  $("#plLinesTitle").textContent="Lines · "+(PL.all?"all months":S.month);
-  const sorted=[...mine].sort((a,b)=>(a.month!==b.month?keyOf(a.month)-keyOf(b.month):0)||a.prov.localeCompare(b.prov)||(a.date||"").localeCompare(b.date||"")||a.row-b.row);
-  $("#plRows").innerHTML=sorted.map(l=>`<tr><td class="c-d num">${esc(l.date)}${PL.all?`<div class="ai">${esc(l.month)}</div>`:""}</td><td class="c-i">${plItem(l)}</td><td class="c-r r num">${l.amt.toFixed(2)}</td><td class="c-t">${plTypeSel(l.type,`data-plt="${l.row}" style="border-left:4px solid ${l.type==="Other"?TCOL.Ignore:TCOL[l.type]}"`)}</td><td class="c-m"><input class="plrem" data-plrem="${l.row}" value="${esc(l.rem)}" placeholder="Remark"></td><td class="c-x"><button class="pen" data-pldel="${l.row}" aria-label="Delete line" title="Delete">×</button></td></tr>`).join("")||`<tr><td colspan="6" class="sub">No pay later lines for ${PL.all?"any month":esc(S.month)} yet. Upload screenshots, paste a list, or add a line above.</td></tr>`;
+  $("#plBars").innerHTML=plBars();
+  $("#plBlocks").innerHTML=PL.provs.map(plBlock).join("")||`<section class="card"><div class="sub">No pay later yet. Add one above, e.g. SPayLater.</div></section>`;
+  if(PL.up){const slot=document.querySelector(`.cupslot[data-plslot="${CSS.escape(PL.up)}"]`);if(slot){slot.appendChild(box);$("#plUpTitle").textContent=`Add ${PL.up} screenshots · ${S.month}`;const v=$("#plShotVid");if(plStream&&v.paused)v.play().catch(()=>{})}}
   plBtns()}
 $("#plRead").onclick=async()=>{const st=t=>status($("#plReadSt"),t);if(!S.sample){st("The AI reader isn't ready on this page yet. Use Or paste a list instead.");$("#plReadSt").classList.add("err");return}
   PL.busy=true;plBtns();PL.ctl=new AbortController();
   try{const imgs=[];for(const f of PL.files)imgs.push(await shrink(f));const found=[];
     for(let i=0;i<imgs.length;i+=4){st(`${aiName()} is reading screenshot${imgs.length>1?"s "+(i+1)+"–"+Math.min(imgs.length,i+4)+" of "+imgs.length:""}. Usually 20 to 60 seconds…`);
-      const res=await S.sample.json(plPrompt(PL.cur),{images:imgs.slice(i,i+4),signal:PL.ctl.signal,cache:false,note:st});
+      const res=await S.sample.json(plPrompt(PL.up),{images:imgs.slice(i,i+4),signal:PL.ctl.signal,cache:false,note:st});
       if(Array.isArray(res))res.forEach(r=>{if(r&&r.desc!=null&&isFinite(+r.amount))found.push({date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||"")?r.date:"",desc:String(r.desc),amt:+r.amount,inst:String(r.inst||""),t:plType(r.guess)})})}
     PL.files=[];plFiles([]);plReview(found);st(found.length?`${found.length} line${found.length>1?"s":""} found. Check them below.`:aiName()+" found nothing to list in those screenshots.")}
   catch(e){st(({cancelled:"Stopped.",no_key:"First add your Gemini or Claude key: Credit card tab → ⬆ Upload statement → key box. The same key works here.",bad_key:"The AI key wasn't accepted. Change it in Credit card → ⬆ Upload statement.",rate_limited:"Too many requests. Wait a minute and try again.",no_credit:"Your Anthropic account has no credit left. Use Or paste a list instead.",invalid_json:"The answer couldn't be read as a list. Try again, or use Or paste a list."})[e&&e.code]||(e&&e.message)||"Couldn't read the screenshots.");$("#plReadSt").classList.add("err")}
@@ -2098,38 +2105,43 @@ document.addEventListener("change",async e=>{const t=e.target;
   if(t.dataset.plrr!=null){PL.review[+t.dataset.plrr].rem=t.value.trim();return}
   if(t.dataset.plt!=null||t.dataset.plrem!=null){const l=PL.lines.find(x=>x.row===+(t.dataset.plt||t.dataset.plrem));if(!l)return;const old={...l};
     if(t.dataset.plt!=null)l.type=t.value;else l.rem=t.value.trim();if(t.dataset.plt!=null)renderPL();
-    try{await plSaveLine(l);status($("#plLinesSt"),"Saved.","ok")}catch(err){Object.assign(l,old);renderPL();status($("#plLinesSt"),"Not saved: "+errText(err),"err")}}});
+    try{await plSaveLine(l);status($("#plStatus"),"Saved.","ok")}catch(err){Object.assign(l,old);renderPL();status($("#plStatus"),"Not saved: "+errText(err),"err")}}});
 document.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!b.closest("#v-bnpl"))return;
-  if(b.dataset.plp!=null){PL.cur=b.dataset.plp;renderPL();return}
+  if(b.dataset.plup!=null){const p=b.dataset.plup;if(PL.up===p&&!PL.review.length){if(plStream)plShotStop();PL.up=null;renderPL();return}
+    if(PL.review.length&&PL.up!==p){status($("#plStatus"),"Save or cancel the lines waiting in "+PL.up+" first.","err");return}
+    PL.up=p;renderPL();const sl=document.querySelector(`.cupslot[data-plslot="${CSS.escape(p)}"]`);if(sl)sl.scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(b.id==="plUpClose"){if(PL.review.length){status($("#plRevSt"),"Save or cancel these lines first.","err");return}if(plStream)plShotStop();PL.up=null;PL.files=[];plFiles([]);renderPL();return}
+  if(b.dataset.pladd!=null){PL.addFor=PL.addFor===b.dataset.pladd?null:b.dataset.pladd;renderPL();const d=$("#plNDesc");if(d)d.focus();return}
+  if(b.id==="plNCancel"){PL.addFor=null;renderPL();return}
   if(b.dataset.plfrm!=null){PL.files.splice(+b.dataset.plfrm,1);plFiles([]);return}
   if(b.dataset.plrs!=null){const r=PL.review[+b.dataset.plrs];r.skip=!r.skip;renderPLReview();return}
   if(b.dataset.pldel!=null){const l=PL.lines.find(x=>x.row===+b.dataset.pldel);if(!l)return;
     if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Sure?";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="×"}},3000);return}
-    try{await put("A"+l.row+":H"+l.row,[["","","","","","","",""]],PTAB);PL.lines=PL.lines.filter(x=>x!==l);renderPL();status($("#plLinesSt"),"Deleted.","ok")}catch(err){status($("#plLinesSt"),"Not deleted: "+errText(err),"err")}return}
+    try{await put("A"+l.row+":H"+l.row,[["","","","","","","",""]],PTAB);PL.lines=PL.lines.filter(x=>x!==l);renderPL();status($("#plStatus"),"Deleted.","ok")}catch(err){status($("#plStatus"),"Not deleted: "+errText(err),"err")}return}
   const st=$("#plStatus");
   if(b.id==="plAllBtn"){PL.all=!PL.all;renderPL();return}
   if(b.id==="plAddProv"){const n=$("#plNewProv").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){status(st,"Type a name first, e.g. Atome.","err");return}
-    if(PL.provs.some(p=>p.toLowerCase()===n.toLowerCase())){PL.cur=PL.provs.find(p=>p.toLowerCase()===n.toLowerCase());renderPL();return}
-    PL.provs.push(n);PL.cur=n;$("#plNewProv").value="";renderPL();try{await loadPL();await plSaveProvs();status(st,n+" added.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
-  if(b.id==="plDelProv"){const n=PL.cur;if(!n)return;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to remove "+n;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;renderPL()}},4000);return}
-    delete b.dataset.armed;const has=PL.lines.some(l=>l.prov===n);if(has){status(st,`${n} still has saved lines. Delete its lines first, then remove it.`,"err");renderPL();return}
-    PL.provs=PL.provs.filter(p=>p!==n);PL.cur=PL.provs[0]||"";renderPL();try{await plSaveProvs();status(st,n+" removed.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
+    if(PL.provs.some(p=>p.toLowerCase()===n.toLowerCase())){status(st,n+" is already there.","err");return}
+    PL.provs.push(n);$("#plNewProv").value="";renderPL();try{await loadPL();await plSaveProvs();status(st,n+" added.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
+  if(b.dataset.pldelp!=null){const n=b.dataset.pldelp;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Remove"}},4000);return}
+    if(PL.lines.some(l=>l.prov===n)){status(st,`${n} still has saved lines. Delete its lines first, then remove it.`,"err");b.textContent="Remove";delete b.dataset.armed;return}
+    PL.provs=PL.provs.filter(p=>p!==n);if(PL.up===n)PL.up=null;renderPL();try{await plSaveProvs();status(st,n+" removed.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
   if(b.id==="plAsk"){try{await navigator.clipboard.writeText(PL_ASK);$("#plAskSt").textContent="Copied. Paste it in the Claude or Gemini app with your screenshots."}catch(_){$("#plIn").value=PL_ASK;$("#plIn").select();$("#plAskSt").textContent="Copy the text in the box (it is selected), then clear the box."}return}
   if(b.id==="plClr"){$("#plIn").value="";status($("#plGoSt"),"");return}
   if(b.id==="plGo"){const rows=plParse($("#plIn").value);if(!rows.length){status($("#plGoSt"),"No lines found. Each line needs an item and an amount like 45.00.","err");return}
-    if(!PL.cur){status($("#plGoSt"),"Add a provider first.","err");return}
+    if(!PL.up){status($("#plGoSt"),"Choose which pay later first.","err");return}
     plReview(rows);status($("#plGoSt"),`${rows.length} line${rows.length===1?"":"s"} read. Check them below.`,"ok");return}
   if(b.id==="plCancelRev"){PL.review=[];renderPLReview();return}
   if(b.id==="plSaveRev"){const s2=$("#plRevSt"),todo=PL.review.filter(r=>!r.dup&&!r.skip);if(!todo.length){status(s2,"Nothing new to save.","err");return}
     b.disabled=true;status(s2,"Saving to "+S.month+"…");
     try{await loadPL();const start=plNext(),ls2=todo.map((r,k)=>({row:start+k,month:S.month,prov:r.prov,date:r.date,desc:r.desc,amt:r.amt,inst:r.inst,type:r.type,rem:r.rem}));
       await put("A"+start+":H"+(start+ls2.length-1),ls2.map(plVals),PTAB);PL.lines.push(...ls2);PL.review=[];renderPLReview();renderPL();
-      status(st,`${ls2.length} line${ls2.length===1?"":"s"} saved to ${ls2[0].prov} · ${S.month}.`,"ok");status(s2,"");status($("#plGoSt"),"");$("#plIn").value="";$("#v-bnpl").scrollIntoView({behavior:"smooth",block:"start"})}
+      PL.up=null;renderPL();status(st,`${ls2.length} line${ls2.length===1?"":"s"} saved to ${ls2[0].prov} · ${S.month}.`,"ok");status(s2,"");status($("#plGoSt"),"");$("#plIn").value="";const bl=document.querySelector(`[data-plb="${CSS.escape(ls2[0].prov)}"]`);if(bl)bl.scrollIntoView({behavior:"smooth",block:"start"})}
     catch(err){status(s2,"Not saved: "+errText(err),"err")}b.disabled=false;return}
-  if(b.id==="plNAdd"){const s3=$("#plLinesSt"),amt=Math.round(num($("#plNAmt").value)*100)/100,desc=$("#plNDesc").value.trim();
-    if(!PL.cur){status(s3,"Add a provider first.","err");return}if(!desc||!amt){status(s3,"Enter the item and the amount.","err");return}
-    try{await loadPL();const l={row:plNext(),month:S.month,prov:PL.cur,date:$("#plNDate").value||"",desc,amt,inst:$("#plNInst").value.trim(),type:$("#plNType").value,rem:$("#plNRem").value.trim()};
-      await plSaveLine(l);PL.lines.push(l);["#plNDesc","#plNAmt","#plNInst","#plNRem"].forEach(s=>$(s).value="");renderPL();status(s3,"Added to "+l.prov+".","ok")}catch(err){status(s3,"Not saved: "+errText(err),"err")}return}});
+  if(b.id==="plNAdd"){const s3=$("#plStatus"),amt=Math.round(num($("#plNAmt").value)*100)/100,desc=$("#plNDesc").value.trim();
+    if(!PL.addFor)return;if(!desc||!amt){status(s3,"Enter the item and the amount.","err");return}
+    try{await loadPL();const l={row:plNext(),month:S.month,prov:PL.addFor,date:$("#plNDate").value||"",desc,amt,inst:$("#plNInst").value.trim(),type:$("#plNType").value,rem:$("#plNRem").value.trim()};
+      await plSaveLine(l);PL.lines.push(l);PL.addFor=null;renderPL();status(s3,"Added to "+l.prov+".","ok")}catch(err){status(s3,"Not saved: "+errText(err),"err")}return}});
 /* ---------- salary forecast: a different raise % for every year, with a chart ---------- */
 const FC={loaded:false,start:0,n:10,base:0,def:3,pct:{}};
 async function loadForecast(){if(FC.loaded)return;
@@ -3255,9 +3267,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.2 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.3 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-13.2";
+window.MW_BUILD="2026-12-13.3";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
