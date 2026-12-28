@@ -309,6 +309,8 @@ select.typ{padding:4px 8px;font-size:12.5px;border-radius:8px}
 .shotbar video{width:100%;border-radius:10px;background:#000;max-height:180px;object-fit:contain}.shotbar.flash{animation:plflash .35s}@keyframes plflash{0%{background:#fff}100%{background:var(--sunk)}}
 .plth{height:30px;width:auto;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
 @media (max-width:640px){.shotbar{grid-template-columns:1fr}}
+.clrlist{color:var(--crit);border-color:color-mix(in srgb,var(--crit) 35%,var(--line))}button.clrlist.armed,button.clrlist.armed:hover{background:var(--crit)!important;color:#fff!important;border-color:var(--crit)!important}
+.linkbtn{border:0;background:none;padding:0 4px;color:var(--accent);text-decoration:underline;font-weight:700;cursor:pointer}
 .ckbox{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line,#ccc)}.ckwarn{color:var(--crit);font-weight:600;margin-top:6px}
 .sd.part i{background:linear-gradient(90deg,var(--good) 50%,var(--warn) 50%);border-color:var(--warn)}
 .sd.due i{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 18%,var(--surface))}
@@ -1702,7 +1704,7 @@ function cardBlock(n,i){const{L,t,all}=cardTot(n),col=cardColor(n,i);
    <div class="cupslot" data-slot="${esc(n)}"></div>
    <div class="potbody"><div class="plist">
      <div class="tablewrap"><table><thead><tr><th>Date</th><th>Merchant</th><th class="r">RM</th><th>Type</th></tr></thead><tbody>${rows||`<tr><td colspan="4" class="sub">No lines for ${esc(S.month||"this month")} yet.</td></tr>`}${EDIT.sp==="new:"+n?spEditorHTML({row:"new",date:"",desc:"",amt:"",src:n,type:"Personal"}):""}</tbody></table></div>
-     <div class="row"><button data-cadd="${esc(n)}">+ Add line</button><button data-cup="${esc(n)}" class="${S.upCard===n?"primary":""}">${S.upCard===n?"Uploading to "+esc(n)+"…":"⬆ Upload statement (PDF or photo)"}</button></div>
+     <div class="row"><button data-cadd="${esc(n)}">+ Add line</button><button data-cup="${esc(n)}" class="${S.upCard===n?"primary":""}">${S.upCard===n?"Uploading to "+esc(n)+"…":"⬆ Upload statement (PDF or photo)"}</button>${L.length?`<span class="spacer"></span><button class="clrlist" data-cclr="${esc(n)}">🗑 Clear list</button>`:""}</div>
      <div class="pfoot"><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(t.Personal)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(t.Claim)}</b></div>
        ${t["In my list"]?`<div class="kv"><span><i class="lg" style="background:${TCOL["In my list"]}"></i>In my list</span><b>${RM(t["In my list"])}</b></div>`:""}<div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Ignore</span><b>${RM(t.Ignore)}</b></div>
        <div class="kv big"><span>Total spending (${L.filter(x=>x.type!=="Ignore").length} line${L.filter(x=>x.type!=="Ignore").length===1?"":"s"})</span><b>${RM(all)}</b></div>${t.Ignore?`<div class="note">Ignored lines (payments to the card) aren't counted. Cashback and refunds lower Personal.</div>`:""}
@@ -1722,8 +1724,20 @@ function renderSpend(){$("#upHold").appendChild($("#upBox"));
   $("#cardSum").innerHTML=`<div><span>Cards</span><b>${ns.length}</b></div><div><span>Personal</span><b>${RM(t.Personal)}</b></div><div><span>Claim</span><b>${RM(t.Claim)}</b></div><div><span>Total spending</span><b>${RM(all)}</b></div><div title="Personal spending on the cards you ticked. This is the Credit Card Expenses row in your checklist."><span>In checklist (Debt)</span><b>${RM(cardPersonal())}</b></div>`;
   $("#cardBlocks").innerHTML=ns.map(cardBlock).join("")||`<section class="card"><div class="sub">No cards yet. Press + Add card.</div></section>`;
   $("#cardBars").innerHTML=cardBars();placeUpload()}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-cadd],[data-cup],[data-cdel],#cAddCard");if(!b)return;const ss=$("#spStatus");
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-cadd],[data-cup],[data-cdel],[data-cclr],#cclrUndo,#cAddCard");if(!b)return;const ss=$("#spStatus");
   if(b.id==="cAddCard"){const f=$("#cAddForm");f.hidden=!f.hidden;if(!f.hidden){$("#caBank").innerHTML=BANKLIST.map(x=>`<option>${x}</option>`).join("");$("#caTier").innerHTML=TIERS.map(x=>`<option>${x}</option>`).join("");$("#caName").value="";$("#caLast4").value="";caPrev();$("#caBank").focus()}return}
+  if(b.dataset.cclr!=null){const n=b.dataset.cclr,L=M.spend.filter(x=>(x.src||"Other")===n);if(!L.length||!S.month)return;
+    if(!b.dataset.armed){b.dataset.armed=1;b.classList.add("armed");b.textContent=`Tap again to clear ${L.length} line${L.length>1?"s":""}`;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove("armed");b.textContent="🗑 Clear list"}},4000);return}
+    b.disabled=true;const snap=L.map(x=>({...x})),mon=S.month;
+    try{await wchain;await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:L.map(x=>q(mon)+"!H"+x.row+":N"+x.row)});
+      M.spend=M.spend.filter(x=>!L.includes(x));EDIT.sp=null;S.undoCard={mon,n,snap};renderAll();await syncCardItem();
+      ss.className="status ok";ss.innerHTML=`Cleared ${snap.length} line${snap.length>1?"s":""} from ${esc(n)} · ${esc(mon)}. <button class="linkbtn" id="cclrUndo">Undo</button>`}
+    catch(err){b.disabled=false;status(ss,"Not cleared: "+errText(err),"err")}return}
+  if(b.id==="cclrUndo"){const u=S.undoCard;if(!u)return;if(u.mon!==S.month){status(ss,"Open "+u.mon+" first, then press Undo.","err");return}
+    b.disabled=true;try{await wchain;const used=new Set(M.spend.map(x=>x.row));let next=Math.max(FR-1,...M.spend.map(x=>x.row),...u.snap.map(x=>x.row))+1;
+      for(const x of u.snap){const row=used.has(x.row)?next++:x.row;used.add(row);await put("H"+row+":M"+row,[[x.date,x.desc,x.amt,x.src,x.type,x.cat||""]]);M.spend.push({...x,row})}
+      M.spend.sort((a,b)=>a.row-b.row);S.undoCard=null;renderAll();await syncCardItem();status(ss,`Restored ${u.snap.length} line${u.snap.length>1?"s":""} to ${u.n}.`,"ok")}
+    catch(err){b.disabled=false;status(ss,"Not restored: "+errText(err),"err")}return}
   if(b.dataset.cadd!=null){EDIT.sp="new:"+b.dataset.cadd;renderSpend();const d=$("#sDesc");if(d)d.focus();return}
   if(b.dataset.cup!=null){const n=b.dataset.cup;if(S.upCard===n&&!S.review.length){S.upCard=null;renderSpend();return}
     if(S.review.length&&S.upCard&&S.upCard!==n){status($("#saveStatus"),"Save or discard the lines for "+S.upCard+" first.","err");return}
@@ -2057,7 +2071,7 @@ function plBlock(p,i){const{L,t,all}=plTot(p),col=PLCOL(p,i),segs=Object.entries
    <div class="cupslot" data-plslot="${esc(p)}"></div>
    <div class="potbody"><div class="plist">
      <div class="tablewrap pltab"><table><thead><tr><th>Due date</th><th>Item</th><th class="r">RM</th><th>Type</th><th>Remark</th><th></th></tr></thead><tbody>${rows||(ed?"":`<tr><td colspan="6" class="sub">No ${esc(p)} lines for ${PL.all?"any month":esc(S.month)} yet.</td></tr>`)}${ed}</tbody></table></div>
-     <div class="row"><button data-pladd="${esc(p)}">+ Add line</button><button data-plup="${esc(p)}" class="${PL.up===p?"primary":""}">${PL.up===p?"Adding to "+esc(p)+"…":"📸 Add screenshots or paste a list"}</button></div>
+     <div class="row"><button data-pladd="${esc(p)}">+ Add line</button><button data-plup="${esc(p)}" class="${PL.up===p?"primary":""}">${PL.up===p?"Adding to "+esc(p)+"…":"📸 Add screenshots or paste a list"}</button>${L.length?`<span class="spacer"></span><button class="clrlist" data-plclr="${esc(p)}">🗑 Clear list</button>`:""}</div>
      <div class="pfoot"><div class="kv"><span><i class="lg" style="background:${TCOL.Personal}"></i>Personal</span><b>${RM(t.Personal)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Claim}"></i>Claim</span><b>${RM(t.Claim)}</b></div><div class="kv"><span><i class="lg" style="background:${TCOL.Ignore}"></i>Other</span><b>${RM(t.Other)}</b></div>
        <div class="kv big"><span>Total ${esc(p)} (${L.length} line${L.length===1?"":"s"})</span><b>${RM(all)}</b></div></div></div>
      <div class="pchart">${donutSVG(segs,RM0(all),p)}<div class="legend">${segs.map(x=>`<div><i style="background:${x.c}"></i><span>${esc(x.k)}</span><span class="num">${all>0?(x.v/all*100).toFixed(0):0}%</span></div>`).join("")}</div></div></div></section>`}
@@ -2123,6 +2137,15 @@ document.addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(b.id==="plAddProv"){const n=$("#plNewProv").value.trim().replace(/\s+/g," ").slice(0,40);if(!n){status(st,"Type a name first, e.g. Atome.","err");return}
     if(PL.provs.some(p=>p.toLowerCase()===n.toLowerCase())){status(st,n+" is already there.","err");return}
     PL.provs.push(n);$("#plNewProv").value="";renderPL();try{await loadPL();await plSaveProvs();status(st,n+" added.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
+  if(b.dataset.plclr!=null){const n=b.dataset.plclr,L=plMine().filter(l=>l.prov===n);if(!L.length)return;
+    if(!b.dataset.armed){b.dataset.armed=1;b.classList.add("armed");b.textContent=`Tap again to clear ${L.length} line${L.length>1?"s":""}`;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.classList.remove("armed");b.textContent="🗑 Clear list"}},4000);return}
+    b.disabled=true;const snap=L.map(l=>({...l}));
+    try{await wchain;await call(SHEETS,"batch_clear_values",{spreadsheetId:S.id,ranges:L.map(l=>q(PTAB)+"!A"+l.row+":H"+l.row)});PL.lines=PL.lines.filter(l=>!L.includes(l));PL.undo={n,snap};renderPL();
+      st.className="status ok";st.innerHTML=`Cleared ${snap.length} line${snap.length>1?"s":""} from ${esc(n)}${PL.all?"":" · "+esc(S.month)}. <button class="linkbtn" id="plclrUndo">Undo</button>`}
+    catch(err){b.disabled=false;status(st,"Not cleared: "+errText(err),"err")}return}
+  if(b.id==="plclrUndo"){const u=PL.undo;if(!u)return;b.disabled=true;
+    try{for(const l of u.snap){if(PL.lines.some(x=>x.row===l.row))l.row=plNext();await plSaveLine(l);PL.lines.push(l)}PL.undo=null;renderPL();status(st,`Restored ${u.snap.length} line${u.snap.length>1?"s":""} to ${u.n}.`,"ok")}
+    catch(err){b.disabled=false;status(st,"Not restored: "+errText(err),"err")}return}
   if(b.dataset.pldelp!=null){const n=b.dataset.pldelp;if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Tap again to remove";setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent="Remove"}},4000);return}
     if(PL.lines.some(l=>l.prov===n)){status(st,`${n} still has saved lines. Delete its lines first, then remove it.`,"err");b.textContent="Remove";delete b.dataset.armed;return}
     PL.provs=PL.provs.filter(p=>p!==n);if(PL.up===n)PL.up=null;renderPL();try{await plSaveProvs();status(st,n+" removed.","ok")}catch(err){status(st,"Not saved: "+errText(err),"err")}return}
@@ -3267,9 +3290,9 @@ $("#srcIn").value=ls.get("md.src")||"";
 })();
 })();
 </script>
-<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-13.3 · the same on every device</div>
+<div class="note" id="mwVer" style="text-align:center;padding:20px 12px 34px;opacity:.75">Du-it Smart · version 2026-12-28.1 · the same on every device</div>
 <script>
-window.MW_BUILD="2026-12-13.3";
+window.MW_BUILD="2026-12-28.1";
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 </script>
 </body>
